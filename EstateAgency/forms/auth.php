@@ -1,64 +1,92 @@
 <?php
-$servername = "localhost";
-$username = "root"; // Default username for XAMPP
-$password = ""; // Default password for XAMPP
-$dbname = "realhome_db"; // Your database name
+declare(strict_types=1);
 
-// Create a connection
-$conn = new mysqli($servername, $username, $password, $dbname);
+require_once dirname(__DIR__) . '/includes/database.php';
+require_once dirname(__DIR__) . '/includes/session.php';
+startRealHomeSession();
 
-// Check the connection
-if ($conn->connect_error) {
-    die("Connection failed: " . $conn->connect_error);
+function redirectToLogin(string $status): void
+{
+    header('Location: ../register_login.html?auth=' . rawurlencode($status));
+    exit;
 }
 
-// Handle form submission
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $username = htmlspecialchars(trim($_POST['username']));
-    $password = htmlspecialchars(trim($_POST['password']));
-    $role = isset($_POST['role']) ? htmlspecialchars(trim($_POST['role'])) : null;
-    $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email'])) : null;
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    header('Allow: POST');
+    exit('Method not allowed.');
+}
 
-    if (isset($_POST['login'])) {
-        // Login logic
-        $sql = "SELECT * FROM users WHERE username = ?";
-        $stmt = $conn->prepare($sql);
-        $stmt->bind_param("s", $username);
-        $stmt->execute();
-        $result = $stmt->get_result();
+if (!isValidCsrfToken($_POST['csrf_token'] ?? null)) {
+    redirectToLogin('expired');
+}
 
-        if ($result->num_rows > 0) {
-            $user = $result->fetch_assoc();
-            // Verify password (assuming passwords are hashed)
-            if (password_verify($password, $user['password'])) {
-                echo "Login successful! Welcome back, " . $user['username'];
-                // Redirect to the index page or dashboard
-                header("Location: index.html");
-                exit();
-            } else {
-                echo "Invalid password.";
-            }
-        } else {
-            echo "No user found with that username.";
+$action = $_POST['action'] ?? '';
+$username = trim((string) ($_POST['username'] ?? ''));
+$password = (string) ($_POST['password'] ?? '');
+
+if (!in_array($action, ['login', 'register'], true)) {
+    redirectToLogin('invalid');
+}
+
+if ($action === 'register') {
+    $email = trim((string) ($_POST['email'] ?? ''));
+    if (!preg_match('/^[\p{L}\p{N}_.-]{3,80}$/u', $username)
+        || !filter_var($email, FILTER_VALIDATE_EMAIL)
+        || strlen($email) > 254
+        || strlen($password) < 10
+        || strlen($password) > 4096) {
+        redirectToLogin('invalid');
+    }
+
+    try {
+        $pdo = databaseConnection();
+        $statement = $pdo->prepare(
+            'INSERT INTO users (username, email, password_hash, role) VALUES (:username, :email, :password_hash, :role)'
+        );
+        $statement->execute([
+            'username' => $username,
+            'email' => $email,
+            'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+            'role' => 'buyer_seller',
+        ]);
+        redirectToLogin('registered');
+    } catch (PDOException $exception) {
+        if ($exception->getCode() === '23000') {
+            redirectToLogin('exists');
         }
-    } elseif (isset($_POST['register'])) {
-        // Registration logic
-        $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-        $sql = "INSERT INTO users (username, password, email, role) VALUES (?, ?, ?, ?)";
-        $stmt = $conn->prepare($sql);
-        $stmt->bind_param("ssss", $username, $hashedPassword, $email, $role);
-
-        if ($stmt->execute()) {
-            echo "Registration successful! You can now log in.";
-            // Redirect to the login page or index page
-            header("Location: index.html");
-            exit();
-        } else {
-            echo "Error: " . $stmt->error;
-        }
+        error_log('RealHome registration failed: ' . $exception->getMessage());
+        redirectToLogin('unavailable');
     }
 }
 
-// Close connection
-$conn->close();
-?>
+if ($username === '' || $password === '') {
+    redirectToLogin('invalid');
+}
+
+try {
+    $statement = databaseConnection()->prepare(
+        'SELECT id, username, email, password_hash, role FROM users WHERE username = :username LIMIT 1'
+    );
+    $statement->execute(['username' => $username]);
+    $user = $statement->fetch();
+} catch (PDOException $exception) {
+    error_log('RealHome login failed: ' . $exception->getMessage());
+    redirectToLogin('unavailable');
+}
+
+if (!$user || !password_verify($password, $user['password_hash'])) {
+    redirectToLogin('invalid');
+}
+
+session_regenerate_id(true);
+$_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+$_SESSION['user'] = [
+    'id' => (int) $user['id'],
+    'username' => $user['username'],
+    'email' => $user['email'],
+    'role' => $user['role'],
+];
+
+header('Location: ../index.html?login=success');
+exit;

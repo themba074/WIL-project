@@ -18,11 +18,6 @@
         .form-group { margin-bottom: 15px; }
         label { font-weight: bold; display: block; margin-bottom: 5px; }
         input, textarea, select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
-        .btn-group { display: flex; gap: 10px; }
-        .btn { padding: 10px 15px; color: #fff; border: none; border-radius: 4px; cursor: pointer; text-align: center; }
-        .btn-add { background-color: #32aac5; }
-        .btn-edit { background-color: #2c92a9; }
-        .btn-delete { background-color: #237789; }
     </style>
 </head>
 <body>
@@ -56,9 +51,10 @@
 
 <div class="container">
     <h2>Enter Property Details</h2>
-    <form id="property-form" action="forms/listproperty.php" method="POST" enctype="multipart/form-data">
-        <input type="hidden" name="action" id="action-type">
-        <input type="hidden" name="id" id="property-id"> <!-- Hidden input for property ID -->
+    <div id="submission-feedback" class="alert" role="status" aria-live="polite" style="display:none"></div>
+    <p>Sign in before submitting. New listings are saved for review and are not published automatically.</p>
+    <form id="property-form" action="forms/listproperty.php" method="POST">
+        <input type="hidden" name="csrf_token" id="property-csrf-token">
         
         <div class="form-group">
             <label for="property-title">Property Title</label>
@@ -77,7 +73,7 @@
         
         <div class="form-group">
             <label for="description">Description</label>
-            <textarea id="description" name="description" rows="4" placeholder="Enter a brief description"></textarea>
+            <textarea id="description" name="description" rows="4" required placeholder="Enter a brief description"></textarea>
         </div>
         
         <div class="form-group">
@@ -91,17 +87,7 @@
             </select>
         </div>
         
-        <div class="form-group">
-            <label for="images">Upload Images</label>
-            <input type="file" id="images" name="images[]" accept="image/*" multiple>
-            <small class="form-text text-muted">Select multiple images for the property.</small>
-        </div>
-        
-        <div class="btn-group">
-            <button type="button" class="btn btn-add" onclick="submitForm('add')">Add Property</button>
-            <button type="button" class="btn btn-edit" onclick="submitForm('edit')">Edit Property</button>
-            <button type="button" class="btn btn-delete" onclick="submitForm('delete')">Delete Property</button>
-        </div>
+        <button type="submit" class="btn btn-primary">Submit Property</button>
     </form>
 </div>
 
@@ -159,10 +145,38 @@
 <script src="assets/vendor/swiper/swiper-bundle.min.js"></script>
 <script src="assets/js/main.js"></script>
 <script>
-    function submitForm(action) {
-        document.getElementById('action-type').value = action;
-        document.getElementById('property-form').submit();
+    const propertyForm = document.getElementById('property-form');
+    const submissionFeedback = document.getElementById('submission-feedback');
+    const submissionMessages = {
+        received: ['success', 'Your property was submitted for review.'],
+        invalid: ['danger', 'Please check the property details and try again.'],
+        unavailable: ['danger', 'We could not save your submission right now. Please try again later.']
+    };
+    const submissionStatus = new URLSearchParams(window.location.search).get('submission');
+    if (submissionStatus && submissionMessages[submissionStatus]) {
+        const [kind, message] = submissionMessages[submissionStatus];
+        submissionFeedback.className = `alert alert-${kind}`;
+        submissionFeedback.textContent = message;
+        submissionFeedback.style.display = 'block';
     }
+
+    fetch('forms/csrf-token.php', { credentials: 'same-origin' })
+        .then(response => response.ok ? response.json() : Promise.reject())
+        .then(data => { document.getElementById('property-csrf-token').value = data.token; })
+        .catch(() => {
+            submissionFeedback.className = 'alert alert-danger';
+            submissionFeedback.textContent = 'Unable to prepare the form. Reload the page and try again.';
+            submissionFeedback.style.display = 'block';
+        });
+
+    propertyForm.addEventListener('submit', function (event) {
+        if (!document.getElementById('property-csrf-token').value) {
+            event.preventDefault();
+            submissionFeedback.className = 'alert alert-warning';
+            submissionFeedback.textContent = 'Please wait for the form to finish loading, then try again.';
+            submissionFeedback.style.display = 'block';
+        }
+    });
 </script>
 </body>
 </html>

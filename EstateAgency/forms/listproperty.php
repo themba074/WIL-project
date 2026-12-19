@@ -1,80 +1,62 @@
 <?php
-$servername = "localhost";
-$username = "root"; // Default username for XAMPP
-$password = ""; // Default password for XAMPP
-$dbname = "realhome_db"; // Your database name
+declare(strict_types=1);
 
-// Create a connection
-$conn = new mysqli($servername, $username, $password, $dbname);
+require_once dirname(__DIR__) . '/includes/database.php';
+require_once dirname(__DIR__) . '/includes/session.php';
+startRealHomeSession();
 
-// Check the connection
-if ($conn->connect_error) {
-    die("Connection failed: " . $conn->connect_error);
+function redirectToListing(string $status): void
+{
+    header('Location: ../listproperty.html?submission=' . rawurlencode($status));
+    exit;
 }
 
-// Handle add, edit, or delete actions
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $action = $_POST['action'];
-
-    // Capture form data
-    $title = htmlspecialchars(trim($_POST['title']));
-    $location = htmlspecialchars(trim($_POST['location']));
-    $price = htmlspecialchars(trim($_POST['price']));
-    $description = htmlspecialchars(trim($_POST['description']));
-    $type = htmlspecialchars(trim($_POST['type']));
-    $images = $_FILES['images']['name'];
-
-    // Handle image upload if provided
-    if (!empty($_FILES['images']['name'][0])) {
-        $imagePath = "uploads/";
-        $imageFiles = [];
-        if (!is_dir($imagePath)) {
-            mkdir($imagePath, 0777, true); // Create the uploads directory if it doesn't exist
-        }
-
-        foreach ($_FILES['images']['name'] as $key => $image) {
-            $target = $imagePath . basename($image);
-            if (move_uploaded_file($_FILES['images']['tmp_name'][$key], $target)) {
-                $imageFiles[] = $target;
-            }
-        }
-        $images = implode(",", $imageFiles);
-    } else {
-        $images = null; // No images uploaded
-    }
-
-    if ($action == 'add') {
-        // Add new property
-        $sql = "INSERT INTO properties (title, location, price, description, type, images) VALUES (?, ?, ?, ?, ?, ?)";
-        $stmt = $conn->prepare($sql);
-        $stmt->bind_param("ssdsss", $title, $location, $price, $description, $type, $images);
-        $stmt->execute();
-
-        echo $stmt->affected_rows > 0 ? "Property added successfully!" : "Error adding property.";
-        $stmt->close();
-    } elseif ($action == 'edit') {
-        // Edit existing property
-        $id = $_POST['id'];
-        $sql = "UPDATE properties SET title = ?, location = ?, price = ?, description = ?, type = ?, images = ? WHERE id = ?";
-        $stmt = $conn->prepare($sql);
-        $stmt->bind_param("ssdsssi", $title, $location, $price, $description, $type, $images, $id);
-        $stmt->execute();
-
-        echo $stmt->affected_rows > 0 ? "Property updated successfully!" : "Error updating property.";
-        $stmt->close();
-    } elseif ($action == 'delete') {
-        // Delete property
-        $id = $_POST['id'];
-        $sql = "DELETE FROM properties WHERE id = ?";
-        $stmt = $conn->prepare($sql);
-        $stmt->bind_param("i", $id);
-        $stmt->execute();
-
-        echo $stmt->affected_rows > 0 ? "Property deleted successfully!" : "Error deleting property.";
-        $stmt->close();
-    }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    header('Allow: POST');
+    exit('Method not allowed.');
 }
 
-// Close connection
-$conn->close();
-?>
+if (empty($_SESSION['user']['id'])) {
+    header('Location: ../register_login.html?auth=required');
+    exit;
+}
+
+if (!isValidCsrfToken($_POST['csrf_token'] ?? null)) {
+    redirectToListing('invalid');
+}
+
+$title = trim((string) ($_POST['title'] ?? ''));
+$location = trim((string) ($_POST['location'] ?? ''));
+$description = trim((string) ($_POST['description'] ?? ''));
+$type = (string) ($_POST['type'] ?? '');
+$price = filter_var($_POST['price'] ?? null, FILTER_VALIDATE_FLOAT);
+$allowedTypes = ['house', 'apartment', 'condo', 'land'];
+
+if ($title === '' || strlen($title) > 180
+    || $location === '' || strlen($location) > 255
+    || $description === '' || strlen($description) > 10000
+    || !in_array($type, $allowedTypes, true)
+    || $price === false || $price <= 0 || $price > 9999999999.99) {
+    redirectToListing('invalid');
+}
+
+try {
+    $statement = databaseConnection()->prepare(
+        'INSERT INTO properties (title, location, price, description, type, status, submitted_by)
+         VALUES (:title, :location, :price, :description, :type, :status, :submitted_by)'
+    );
+    $statement->execute([
+        'title' => $title,
+        'location' => $location,
+        'price' => number_format((float) $price, 2, '.', ''),
+        'description' => $description,
+        'type' => $type,
+        'status' => 'pending',
+        'submitted_by' => (int) $_SESSION['user']['id'],
+    ]);
+    redirectToListing('received');
+} catch (PDOException $exception) {
+    error_log('RealHome property submission failed: ' . $exception->getMessage());
+    redirectToListing('unavailable');
+}

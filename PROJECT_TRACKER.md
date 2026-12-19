@@ -23,7 +23,7 @@ RealHome is an estate agency website located in `EstateAgency/`. It contains sta
 - The PHP code assumes a local MySQL database called `realhome_db`.
 - The login page currently submits to `auth.php`, while the handler is in `forms/auth.php`.
 - No database schema, setup guide, or project README was present at the time this tracker was created.
-- No application implementation has been made as part of creating this documentation.
+- At tracker creation, application implementation had not started; current status is recorded below.
 
 ## Feature and work tracker
 
@@ -33,12 +33,12 @@ Statuses: **Baseline** = exists in some form; **Proposed** = candidate work not 
 |---|---|---|
 | Property browsing and detail pages | Baseline | Static HTML pages and bundled property photos. |
 | Favorites | Baseline | Browser local storage; no account synchronization. |
-| User registration and login | Baseline, incomplete | Handler exists; form route mismatch and database setup are unresolved. |
-| Contact form | Baseline, incomplete | PHP handler expects a database table and is wired through browser JavaScript. |
-| Property listing submission and management | Baseline, incomplete | Handler supports add/edit/delete, but full workflow and access controls need review. |
-| Local setup and database schema documentation | Proposed | Document PHP/MySQL setup and provide a schema and sample data after approval. |
-| Secure, consistent PHP database layer | Proposed | Move handlers toward PDO, prepared statements, and environment-based configuration after approval. |
-| Authentication and role-based access | Proposed | Sessions, validation, safe registration roles, and ownership checks after approval. |
+| User registration and login | Implemented; local run unverified | Form uses the PHP handler, creates hashed-password accounts, authenticates users, and stores a session. Public sign-up assigns only `buyer_seller`. |
+| Contact form | Implemented; local run unverified | Validated submissions are stored through PDO and receive JSON feedback. |
+| Property submission | Implemented; local run unverified | Signed-in users can submit listings saved as pending. Image uploads and management actions are deferred. |
+| Local setup and database schema documentation | Implemented; local run unverified | Added schema, `.env.example`, and `EstateAgency/SETUP.md`. |
+| Secure, consistent PHP database layer | Implemented; local run unverified | Added shared PDO connection; all three handlers use prepared statements and environment-based configuration. |
+| Authentication and role-based access | Partly implemented | Sessions and CSRF tokens are in place; public role escalation is blocked. Agent management and ownership-based listing administration remain deferred. |
 | Dynamic property search, filters, and listing pages | Proposed | Define desired search behavior before implementation. |
 | Responsive and accessible UI improvements | Proposed | Review current pages and prioritize changes with the user. |
 
@@ -52,7 +52,7 @@ Read-only inspection of `register_login.html`, `contact.html`, `listproperty.htm
 - **Property submission is not a safe end-to-end workflow.** The page offers add/edit/delete buttons, but has no listing selector or populated record ID for edit/delete. The handler trusts submitted action and fields, accepts client filenames for uploads, and stores uploaded files under a relative path. No user authorization or ownership check exists.
 - **Shared setup is absent.** No schema or sample database setup instructions are present, so the expected `users`, `contact_messages`, and `properties` tables cannot be created from the repository as-is.
 
-### Proposed first implementation slice — pending approval
+### First implementation slice — approved and implemented
 
 Make the local PHP/MySQL application bootstrappable and establish a safe backend foundation:
 
@@ -62,9 +62,9 @@ Make the local PHP/MySQL application bootstrappable and establish a safe backend
 
 This slice does **not** include an agent/admin dashboard, listing image upload, edit/delete workflow, dynamic search, favorites sync, broader visual redesign, deployment, or production hosting. Those should be scoped separately after this foundation is reviewed.
 
-Likely affected areas: `EstateAgency/register_login.html`, `EstateAgency/forms/auth.php`, `EstateAgency/forms/contact.php`, `EstateAgency/forms/listproperty.php`, new shared PHP configuration/database files, a new SQL schema, and setup documentation. Exact filenames and handling of local secrets would be settled in the implementation proposal.
+Affected areas: `EstateAgency/register_login.html`, `EstateAgency/contact.html`, `EstateAgency/listproperty.html`, the PHP handlers, shared session/database helpers, a CSRF token endpoint, `.env.example`, `.htaccess`, `.gitignore`, a SQL schema, and setup documentation.
 
-**Status: Proposed; waiting for explicit approval before any application implementation.**
+**Status: Implemented.** Local PHP/MySQL execution has not been verified in this environment. Automated tests were not run.
 
 ## Approval and decision log
 
@@ -73,15 +73,17 @@ Likely affected areas: `EstateAgency/register_login.html`, `EstateAgency/forms/a
 | 2026-12-20 | Approved direction to retain PHP and MySQL and improve incrementally. | Architecture recommendation only; feature implementation requires its own explicit approval. |
 | 2026-12-20 | Approved creation of project tracking and agent directive documentation. | Added `AGENTS.md` and this tracker; no application code changed. |
 | 2026-12-20 | Completed read-only audit of current forms and PHP handlers. | Recorded blockers and a first implementation slice; implementation is not approved yet. |
+| 2026-12-20 | User approved the first implementation slice. | Implemented setup/schema, PDO handlers, form wiring, session authentication, contact persistence, and pending property submissions. |
 
 ## Next steps (not yet approved for implementation)
 
-1. Review the proposed first implementation slice above and obtain explicit user approval before coding.
-2. After approval, define the database schema and local setup details within that scope.
-3. Implement the approved slice and update this tracker with completed work and any deferred items.
+1. Start Apache/MySQL locally, import `EstateAgency/database/schema.sql`, configure `.env`, and try registration, login, contact submission, and a signed-in property submission.
+2. Review the next feature scope: listing review/publishing, images, and agent management.
+3. Request explicit approval for each new implementation proposal before coding.
 
 ## Progress notes
 
 - 2026-12-20: Repository cloned and initial structure inspected.
-- 2026-12-20: Added agent directives and this project tracker. Application implementation remains unstarted.
+- 2026-12-20: Added agent directives and this project tracker; application implementation had not yet started at that point.
 - 2026-12-20: Inspected current form wiring and PHP handlers; recorded the first implementation proposal. Waiting for approval.
+- 2026-12-20: User approved the first implementation slice; changes are in the working tree. Local run and tests remain unverified.

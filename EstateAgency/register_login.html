@@ -125,22 +125,22 @@
                     <div class="form-container">
                 <h2 id="form-title">Login</h2>
                 <!-- Form for login and registration -->
-                <form id="user-form" action="auth.php" method="POST">
+                <div id="auth-feedback" class="alert" role="status" aria-live="polite" style="display:none"></div>
+                <form id="user-form" action="forms/auth.php" method="POST">
+                  <input type="hidden" name="csrf_token" id="csrf-token">
+                  <input type="hidden" name="action" id="auth-action" value="login">
                   <input type="text" id="username" name="username" placeholder="Username" required>
-                  <input type="password" id="password" name="password" placeholder="Password" required>
+                  <input type="password" id="password" name="password" placeholder="Password" required autocomplete="current-password">
                   
                   <div id="extra-fields" class="role-select" style="display: none;">
-                      <input type="email" id="email" name="email" placeholder="Email" required>
-                      <select id="role" name="role">
-                          <option value="buyer_seller">Buyer/Seller</option>
-                          <option value="agent">Agent</option>
-                      </select>
+                      <input type="email" id="email" name="email" placeholder="Email" autocomplete="email" disabled>
+                      <small>New accounts start as Buyer/Seller. Agent access is assigned separately.</small>
                   </div>
                   
                   <button type="submit" name="login" id="submit-button">Login</button>
               </form>                              
                 <div class="form-toggle">
-                  <p id="toggle-message">Don't have an account? <a id="toggle-link">Register</a></p>
+                  <p id="toggle-message">Don't have an account? <button type="button" id="toggle-link" class="btn btn-link p-0">Register</button></p>
                 </div>
               </div>    </section>
   </main>
@@ -202,51 +202,75 @@
 
   </footer>
   <script>
-    // Toggle between login and registration
     const formTitle = document.getElementById('form-title');
     const toggleMessage = document.getElementById('toggle-message');
     const toggleLink = document.getElementById('toggle-link');
     const extraFields = document.getElementById('extra-fields');
     const submitButton = document.getElementById('submit-button');
+    const authForm = document.getElementById('user-form');
+    const emailInput = document.getElementById('email');
+    const feedback = document.getElementById('auth-feedback');
+    const actionInput = document.getElementById('auth-action');
     let isLogin = true;
-  
+
+    const statusMessages = {
+      registered: ['success', 'Registration complete. You can now sign in.'],
+      exists: ['danger', 'That username or email is already registered.'],
+      invalid: ['danger', 'Please check your details. Usernames must be 3–80 letters, numbers, dots, underscores, or hyphens; passwords need at least 10 characters.'],
+      expired: ['warning', 'Your form session expired. Reload the page and try again.'],
+      unavailable: ['danger', 'The service is temporarily unavailable. Please try again later.'],
+      required: ['warning', 'Please sign in before submitting a property.']
+    };
+    const status = new URLSearchParams(window.location.search).get('auth');
+    if (status && statusMessages[status]) {
+      const [kind, message] = statusMessages[status];
+      feedback.className = `alert alert-${kind}`;
+      feedback.textContent = message;
+      feedback.style.display = 'block';
+    }
+
+    fetch('forms/csrf-token.php', { credentials: 'same-origin' })
+      .then(response => response.ok ? response.json() : Promise.reject())
+      .then(data => { document.getElementById('csrf-token').value = data.token; })
+      .catch(() => {
+        feedback.className = 'alert alert-danger';
+        feedback.textContent = 'Unable to prepare the form. Reload the page and try again.';
+        feedback.style.display = 'block';
+      });
+
     toggleLink.addEventListener('click', function () {
       if (isLogin) {
         formTitle.textContent = 'Register';
         submitButton.textContent = 'Register';
         extraFields.style.display = 'block';
-        toggleMessage.innerHTML = 'Already have an account? <a id="toggle-link">Login</a>';
+        emailInput.disabled = false;
+        emailInput.required = true;
+        emailInput.autocomplete = 'email';
+        document.getElementById('password').setAttribute('autocomplete', 'new-password');
+        actionInput.value = 'register';
+        toggleMessage.firstChild.textContent = 'Already have an account? ';
+        toggleLink.textContent = 'Login';
       } else {
         formTitle.textContent = 'Login';
         submitButton.textContent = 'Login';
         extraFields.style.display = 'none';
-        toggleMessage.innerHTML = 'Don\'t have an account? <a id="toggle-link">Register</a>';
+        emailInput.disabled = true;
+        emailInput.required = false;
+        document.getElementById('password').setAttribute('autocomplete', 'current-password');
+        actionInput.value = 'login';
+        toggleMessage.firstChild.textContent = "Don't have an account? ";
+        toggleLink.textContent = 'Register';
       }
       isLogin = !isLogin;
     });
-  
-    // Form submission handling
-    document.getElementById('user-form').addEventListener('submit', function (event) {
-      event.preventDefault();
-  
-      const username = document.getElementById('username').value;
-      const password = document.getElementById('password').value;
-  
-      // If in registration mode, capture email and role
-      if (!isLogin) {
-        const email = document.getElementById('email').value;
-        const role = document.getElementById('role').value;
-  
-        // Mock registration (replace with backend call)
-        alert(`Registration successful as ${role}. Welcome to RealHome!`);
-      } else {
-        // Mock login (replace with backend login logic)
-        const role = username.includes('agent') ? 'agent' : 'buyer_seller'; // Simulating role check
-        alert(`Login successful as ${role}. Welcome back to RealHome!`);
+
+    authForm.addEventListener('submit', function (event) {
+      if (!document.getElementById('csrf-token').value) {
+        event.preventDefault();
+        feedback.className = 'alert alert-warning';
+        feedback.textContent = 'Please wait for the form to finish loading, then try again.';
+        feedback.style.display = 'block';
       }
-  
-      // Redirect to the index page after registration or login
-      window.location.href = 'index.html';
     });
   </script>
     
