@@ -77,7 +77,7 @@ Affected areas: `EstateAgency/register_login.html`, `EstateAgency/contact.html`,
 
 ## Next steps (not yet approved for implementation)
 
-1. Start Apache/MySQL locally, import `EstateAgency/database/schema.sql`, configure `.env`, and try registration, login, contact submission, and a signed-in property submission.
+1. **Local runtime setup is blocked here.** Install or point this workspace at PHP 8+ with `pdo_mysql`, MySQL/MariaDB, and Apache; then import `EstateAgency/database/schema.sql`, configure `.env`, and exercise registration, login, contact submission, and a signed-in property submission.
 2. Review the next feature scope: listing review/publishing, images, and agent management.
 3. Request explicit approval for each new implementation proposal before coding.
 
@@ -87,3 +87,5 @@ Affected areas: `EstateAgency/register_login.html`, `EstateAgency/contact.html`,
 - 2026-12-20: Added agent directives and this project tracker; application implementation had not yet started at that point.
 - 2026-12-20: Inspected current form wiring and PHP handlers; recorded the first implementation proposal. Waiting for approval.
 - 2026-12-20: User approved the first implementation slice; changes are in the working tree. Local run and tests remain unverified.
+- 2026-12-20: Committed the implementation as `ada7ab6` (`Implement PHP and MySQL application foundation`).
+- 2026-12-20: Checked local runtime availability; neither `php` nor `mysql.exe` is on PATH and the default `C:\xampp` PHP/MySQL executables are absent. Schema import and form-flow verification could not be performed.
