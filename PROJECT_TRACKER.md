@@ -42,20 +42,46 @@ Statuses: **Baseline** = exists in some form; **Proposed** = candidate work not 
 | Dynamic property search, filters, and listing pages | Proposed | Define desired search behavior before implementation. |
 | Responsive and accessible UI improvements | Proposed | Review current pages and prioritize changes with the user. |
 
+## First functionality audit
+
+Read-only inspection of `register_login.html`, `contact.html`, `listproperty.html`, and the three PHP handlers found:
+
+- **Authentication is currently mock-only in the browser.** JavaScript prevents the login/register form from submitting, displays an alert, and redirects as if successful. The form action points to `auth.php`, but the actual handler is `forms/auth.php`.
+- **Authentication backend is incomplete for a usable session.** The PHP handler checks passwords and inserts users, but does not start a session, validate required fields and allowed roles robustly, or consistently report errors. The register/login submit-button name is not updated when the UI toggles modes, which also prevents its PHP branch from being selected reliably.
+- **Contact has a real submission path.** `contact.html` sends `FormData` to `forms/contact.php` and expects JSON. The handler writes to `contact_messages`, but uses direct database configuration and does not consistently return structured responses for database failures.
+- **Property submission is not a safe end-to-end workflow.** The page offers add/edit/delete buttons, but has no listing selector or populated record ID for edit/delete. The handler trusts submitted action and fields, accepts client filenames for uploads, and stores uploaded files under a relative path. No user authorization or ownership check exists.
+- **Shared setup is absent.** No schema or sample database setup instructions are present, so the expected `users`, `contact_messages`, and `properties` tables cannot be created from the repository as-is.
+
+### Proposed first implementation slice — pending approval
+
+Make the local PHP/MySQL application bootstrappable and establish a safe backend foundation:
+
+1. Add a database schema for users, contact messages, and properties, plus local setup instructions and an example environment configuration.
+2. Add a shared PDO connection/configuration layer and migrate the existing three handlers to use it with prepared statements and consistent responses.
+3. Fix the login/register form route and remove mock submission behavior; implement validation, hashed-password registration/login, safe public role selection, and PHP session handling.
+
+This slice does **not** include an agent/admin dashboard, listing image upload, edit/delete workflow, dynamic search, favorites sync, broader visual redesign, deployment, or production hosting. Those should be scoped separately after this foundation is reviewed.
+
+Likely affected areas: `EstateAgency/register_login.html`, `EstateAgency/forms/auth.php`, `EstateAgency/forms/contact.php`, `EstateAgency/forms/listproperty.php`, new shared PHP configuration/database files, a new SQL schema, and setup documentation. Exact filenames and handling of local secrets would be settled in the implementation proposal.
+
+**Status: Proposed; waiting for explicit approval before any application implementation.**
+
 ## Approval and decision log
 
 | Date | Decision | Scope |
 |---|---|---|
 | 2026-12-20 | Approved direction to retain PHP and MySQL and improve incrementally. | Architecture recommendation only; feature implementation requires its own explicit approval. |
 | 2026-12-20 | Approved creation of project tracking and agent directive documentation. | Added `AGENTS.md` and this tracker; no application code changed. |
+| 2026-12-20 | Completed read-only audit of current forms and PHP handlers. | Recorded blockers and a first implementation slice; implementation is not approved yet. |
 
 ## Next steps (not yet approved for implementation)
 
-1. Inspect all page forms and PHP handlers to define an end-to-end functionality proposal.
-2. Propose the database schema and local setup process.
-3. Present a small first implementation scope, affected files, and expected behavior; wait for explicit user approval.
+1. Review the proposed first implementation slice above and obtain explicit user approval before coding.
+2. After approval, define the database schema and local setup details within that scope.
+3. Implement the approved slice and update this tracker with completed work and any deferred items.
 
 ## Progress notes
 
 - 2026-12-20: Repository cloned and initial structure inspected.
 - 2026-12-20: Added agent directives and this project tracker. Application implementation remains unstarted.
+- 2026-12-20: Inspected current form wiring and PHP handlers; recorded the first implementation proposal. Waiting for approval.
