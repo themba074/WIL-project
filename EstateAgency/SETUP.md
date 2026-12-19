@@ -1,31 +1,45 @@
 # Local setup
 
-RealHome uses PHP with PDO MySQL and a local MySQL database. These instructions use XAMPP on Windows, but the same database settings apply to other PHP/MySQL setups.
+RealHome uses PHP with PDO MySQL and a local MySQL database. The recommended development setup is Docker Compose, so PHP, Apache, and MySQL run in containers without installing XAMPP or PHP/MySQL on Windows.
 
 ## Requirements
 
-- PHP 8.0 or later with `pdo_mysql` enabled.
-- MySQL or MariaDB running locally.
-- A PHP-capable web server such as Apache from XAMPP. Do not open the pages as `file://` URLs; PHP handlers need a web server.
+- Docker Desktop installed and running with its Linux container engine available.
+- Docker Compose (included with current Docker Desktop releases).
+- Do not open the pages as `file://` URLs; PHP handlers need the web container.
 
-## Install the database
+## Start the Docker development environment
 
-1. Start Apache and MySQL from the XAMPP Control Panel.
-2. Import `database/schema.sql` using phpMyAdmin's Import tab, or open Command Prompt / XAMPP Shell, change to the `EstateAgency` directory, and run:
+1. Copy `docker/.env.example` to `docker/.env` and replace both sample passwords with local development passwords.
+2. From the repository root, build and start the containers:
 
-   ```cmd
-   cd /d C:\xampp\htdocs\EstateAgency
-   C:\xampp\mysql\bin\mysql.exe -u root < database\schema.sql
+   ```powershell
+   docker compose --env-file docker/.env up --build -d
    ```
 
-   If your MySQL root account has a password, include `-p` and enter it when prompted.
+3. Open [http://localhost:8080](http://localhost:8080). The PHP/Apache container serves the `EstateAgency` folder, and the MySQL container imports `database/schema.sql` when its data volume is first created.
 
-## Configure the application
+The database is reachable only from the Compose network; the Compose file does not publish MySQL's port to the host. The app connects using the non-root `realhome` database account. Container database data persists in the named `realhome-db-data` volume when the containers stop.
 
-1. Copy `.env.example` to `.env` in this directory.
-2. Set `REALHOME_DB_HOST`, `REALHOME_DB_PORT`, `REALHOME_DB_NAME`, `REALHOME_DB_USER`, and `REALHOME_DB_PASSWORD` in `.env` to match your local MySQL account. The default example matches a standard XAMPP installation with an empty root password.
-3. Keep `.env` private. It is excluded from Git and blocked from direct Apache requests by `.htaccess`.
-4. Place `EstateAgency` under your web server document root, for example `C:\xampp\htdocs\EstateAgency`, then open `http://localhost/EstateAgency/`.
+## Stop and resume
+
+Stop the containers while preserving the database volume:
+
+```powershell
+docker compose --env-file docker/.env down
+```
+
+Start them again with the original `up` command. To view service logs, run:
+
+```powershell
+docker compose --env-file docker/.env logs -f
+```
+
+The schema import runs only when MySQL initializes a new data volume. Existing data is preserved across `down` and subsequent starts. Avoid removing the named volume unless you intend to erase the local database.
+
+## Native PHP/MySQL alternative
+
+If you prefer not to use containers, you can run the app with PHP 8.0+ with `pdo_mysql`, MySQL/MariaDB, and Apache or PHP's built-in development server. Import `database/schema.sql` into MySQL and copy `.env.example` to `.env` in this directory. Set `REALHOME_DB_HOST`, `REALHOME_DB_PORT`, `REALHOME_DB_NAME`, `REALHOME_DB_USER`, and `REALHOME_DB_PASSWORD` for that local database account. Keep `.env` private; it is excluded from Git and blocked from direct Apache requests by `.htaccess`.
 
 The site has no seed accounts. Register through **Register/Login**. Public registration always creates a `buyer_seller` account; agent access must be provisioned separately by a trusted administrator.
 
@@ -38,6 +52,7 @@ The site has no seed accounts. Register through **Register/Login**. Public regis
 
 ## Troubleshooting
 
-- If PHP reports that the MySQL driver is missing, enable `pdo_mysql` in the PHP configuration used by Apache and restart Apache.
-- If a form reports a database error, confirm MySQL is running, `realhome_db` exists, and the `.env` values match the database account.
+- If Docker commands cannot connect to the engine, start Docker Desktop and wait until its engine reports ready.
+- If the web service cannot connect to MySQL, check `docker compose --env-file docker/.env logs db web` and confirm both passwords are set in `docker/.env`.
+- If PHP reports that the MySQL driver is missing, rebuild the web image with `docker compose --env-file docker/.env up --build -d`.
 - PHP logs details for server-side database errors; the browser receives a generic error message rather than database credentials or raw SQL errors.

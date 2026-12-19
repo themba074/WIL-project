@@ -37,7 +37,7 @@ Statuses: **Baseline** = exists in some form; **Proposed** = candidate work not 
 | Contact form | Implemented; local run unverified | Validated submissions are stored through PDO and receive JSON feedback. |
 | Property submission | Implemented; local run unverified | Signed-in users can submit listings saved as pending. Image uploads and management actions are deferred. |
 | Local setup and database schema documentation | Implemented; local run unverified | Added schema, `.env.example`, and `EstateAgency/SETUP.md`. |
-| Container-based local development | Proposed | Docker Desktop and Compose are installed; Docker engine is currently unavailable. A project Compose setup needs explicit approval before files are added. |
+| Container-based local development | Implemented; engine unavailable | Added Compose services for PHP/Apache and MySQL, a PHP image with PDO MySQL, a local credentials example, and Docker run instructions. Docker Desktop engine still needs to start before containers can run. |
 | Secure, consistent PHP database layer | Implemented; local run unverified | Added shared PDO connection; all three handlers use prepared statements and environment-based configuration. |
 | Authentication and role-based access | Partly implemented | Sessions and CSRF tokens are in place; public role escalation is blocked. Agent management and ownership-based listing administration remain deferred. |
 | Dynamic property search, filters, and listing pages | Proposed | Define desired search behavior before implementation. |
@@ -76,12 +76,11 @@ Affected areas: `EstateAgency/register_login.html`, `EstateAgency/contact.html`,
 | 2026-12-20 | Completed read-only audit of current forms and PHP handlers. | Recorded blockers and a first implementation slice; implementation is not approved yet. |
 | 2026-12-20 | User approved the first implementation slice. | Implemented setup/schema, PDO handlers, form wiring, session authentication, contact persistence, and pending property submissions. |
 
-## Next steps (not yet approved for implementation)
+## Next steps
 
-1. Start Docker Desktop and confirm the Docker engine is available.
-2. Approve a Docker Compose setup for PHP/Apache and MySQL, or choose a native PHP/MySQL install instead.
-3. After the local runtime is available, import the schema and exercise registration, login, contact submission, and signed-in property submission.
-4. Review the next feature scope: listing review/publishing, images, and agent management. Request explicit approval before implementing new features.
+1. Start Docker Desktop and confirm the Docker engine is available, then run the Compose stack using `EstateAgency/SETUP.md`.
+2. Exercise registration, login, contact submission, and signed-in property submission against the containerized database.
+3. Review the next feature scope: listing review/publishing, images, and agent management. Request explicit approval before implementing new features.
 
 ## Progress notes
 
@@ -91,4 +90,6 @@ Affected areas: `EstateAgency/register_login.html`, `EstateAgency/contact.html`,
 - 2026-12-20: User approved the first implementation slice; changes are in the working tree. Local run and tests remain unverified.
 - 2026-12-20: Committed the implementation as `ada7ab6` (`Implement PHP and MySQL application foundation`).
 - 2026-12-20: Checked local runtime availability; neither `php` nor `mysql.exe` is on PATH and the default `C:\xampp` PHP/MySQL executables are absent. Schema import and form-flow verification could not be performed.
-- 2026-12-20: Found Docker Desktop, Docker CLI 29.10.1, and Compose 5.8.1 installed. Docker engine was unavailable; launching Docker Desktop did not bring up its engine. Recommended Docker Compose as the local PHP/Apache + MySQL alternative; project container files are pending explicit approval.
+- 2026-12-20: Found Docker Desktop, Docker CLI 29.10.1, and Compose 5.8.1 installed. Docker engine was unavailable; launching Docker Desktop did not bring up its engine.
+- 2026-12-20: User approved Docker Compose as the local alternative. Added `compose.yaml`, `docker/php/Dockerfile`, `docker/.env.example`, and updated the setup guide. Compose configuration validation passed with `docker compose config --quiet`.
+- 2026-12-20: Docker engine remains unavailable. Docker Desktop did not start from this session, and `wsl --status` returned `Wsl/E_ACCESSDENIED`; container build and form-flow verification await Docker Desktop/WSL being available.
