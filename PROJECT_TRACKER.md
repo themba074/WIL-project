@@ -45,6 +45,12 @@ Statuses: **Baseline** = exists in some form; **Proposed** = candidate work not 
 | Property image uploads | Implemented; syntax and local configuration verified | Up to five validated JPEG/PNG/WebP images are stored privately and served to agents for review and the public only after publication. |
 | Agent account administration | Implemented; local schema and access checks verified | Trusted admins can grant/revoke agent access; changes are audited, and public registration cannot assign privileged roles. |
 | Responsive and accessible UI improvements | Implemented; source review completed | Core form labels, catalogue image descriptions, live feedback, keyboard focus, reduced-motion behavior, and small-screen form spacing have been improved. |
+| Account-synced favorites | In progress; partial foundation committed | Migration/API and initial login/page integration are committed in `314ccd6`; merge/removal flow remains incomplete and needs review before use. |
+| Listing owner management | Proposed | Submitters cannot yet edit or withdraw their own pending or published listings. |
+| Property enquiry workflow | Proposed | Public detail pages link to the general contact page; enquiries are not tied to a listing or routed to its submitter/agent. |
+| Catalogue data quality and pagination | Proposed | Legacy cards are static, use inconsistent details, and coexist with a capped recent community listing section. |
+| Agent profile management | Proposed | Agent pages are static; agent access is managed, but profiles and contact details are not linked to accounts. |
+| Deployment readiness and operations | Proposed | Local Docker setup is documented; production deployment, backups, monitoring, and mail delivery are not configured. |
 
 ## First functionality audit
 
@@ -112,6 +118,27 @@ Affected areas: `EstateAgency/properties.html`, `EstateAgency/agents.html`, `Est
 2. Get explicit approval for each separate implementation slice.
 
 ## Next feature proposals
+
+The audit below surfaced additional candidate work. Prioritize and approve each slice separately; no feature in this section is approved by being listed here.
+
+### Roadmap candidates
+
+1. **Complete account-synced favorites.** Finish merge-on-login, persistent add/remove actions, local guest behavior, and regression checks. Keep static legacy pages in local storage unless they receive database records; only database-backed listing IDs can sync to accounts.
+2. **Complete and verify the current admin/favorites foundations.** Exercise signed-in role changes and favorites flows, clean up temporary test records, and correct any issues found. The favorites implementation is currently partial.
+3. **Listing owner controls.** Let submitters view their own listings and edit or withdraw pending listings, with ownership checks and an audit trail. Decide separately whether published listings can be edited and whether changes require re-review.
+4. **Listing-specific enquiries.** Add a property-aware enquiry form and persist the listing reference, sender details, and message. Keep delivery in-app until a mail provider is separately approved and configured.
+5. **Catalogue consolidation and data quality.** Move legacy static listings into the database, normalize type/price/location fields and images, and remove duplicate catalogue rendering paths.
+6. **Catalogue usability.** Add pagination or a load-more flow and server-side filters as listing volume grows; preserve accessible filter labels and empty/error states.
+7. **Agent profile management.** Store public agent profiles and connect them to agent accounts, with admin-controlled edits and public profile pages.
+8. **Production readiness.** Define hosting, HTTPS, secrets, database and upload backups, logging/monitoring, and contact email delivery before deployment.
+
+### Audit observations
+
+- The favorites page still contains three hard-coded sample cards, while detail-page toggles use browser local storage. Account sync is only partially wired in commit `314ccd6`; do not treat this slice as finished.
+- Legacy property detail pages and newer database-backed community listings use separate data paths. Static IDs and database IDs must not be mixed when syncing favorites or managing listings.
+- Owner-based listing administration, listing-specific enquiries, and public agent profile management are not implemented.
+- The catalogue has a fixed recent-listing limit and client-side filtering; an empty state exists for community listings, but there is no pagination.
+- Local setup is documented, but production hosting, durable off-machine backups, and outbound email are not configured.
 
 ### Option A — secure property image uploads
 
