@@ -40,7 +40,10 @@ Statuses: **Baseline** = exists in some form; **Proposed** = candidate work not 
 | Container-based local development | Verified locally | Compose config validated; PHP/Apache and MySQL containers are running, and the database reports healthy. |
 | Secure, consistent PHP database layer | Verified locally | Shared PDO connection and prepared statements were exercised by all three handlers. |
 | Authentication and role-based access | Partly implemented | Sessions and CSRF tokens are in place; public role escalation is blocked. Agent management and ownership-based listing administration remain deferred. |
-| Dynamic property search, filters, and listing pages | Proposed | Define desired search behavior before implementation. |
+| Dynamic property search, filters, and listing pages | Proposed | Existing catalogue is static and its type/status filters do not match card content. |
+| Agent review and publication workflow | Proposed; awaiting approval | Scope proposal below adds an agent-only moderation queue and makes approved submissions publicly viewable. |
+| Property image uploads | Proposed; separate follow-on | No image table or safe upload workflow exists. |
+| Agent account administration | Proposed; separate follow-on | Agent profiles are static; public registration correctly cannot grant the `agent` role. |
 | Responsive and accessible UI improvements | Proposed | Review current pages and prioritize changes with the user. |
 
 ## First functionality audit
@@ -65,7 +68,30 @@ This slice does **not** include an agent/admin dashboard, listing image upload, 
 
 Affected areas: `EstateAgency/register_login.html`, `EstateAgency/contact.html`, `EstateAgency/listproperty.html`, the PHP handlers, shared session/database helpers, a CSRF token endpoint, `.env.example`, `.htaccess`, `.gitignore`, a SQL schema, and setup documentation.
 
-**Status: Implemented.** Local PHP/MySQL execution has not been verified in this environment. Automated tests were not run.
+**Status: Verified locally.** Registration, login/session, contact, and pending property submission passed HTTP smoke checks against the Docker stack. Temporary test rows were removed; no automated test suite was added.
+
+## Next feature audit and proposal
+
+Read-only inspection of `properties.html`, `agents.html`, and the current schema found:
+
+- The public property catalogue is a static set of ten cards linking to ten hand-authored detail pages. It does not query `properties`.
+- The price/location/type/status filter is client-side. Its type comparison reads the address heading as the type, and its status check looks for phrases such as “for sale” while the cards say “Sale”, “Buy”, or “Rent”; those type/status filters therefore do not match the existing card content.
+- The current `properties` schema already has `pending`, `published`, and `rejected` states plus `submitted_by`, but no reviewer or review timestamp.
+- The agents page has three static profiles. There is no agent dashboard or way to provision agent accounts from the site; public registration is intentionally limited to `buyer_seller`.
+- Submitted properties have no image records, and upload was deferred from the first implementation slice.
+
+### Proposed second implementation slice — awaiting approval
+
+Deliver a moderated listing path from submission to public visibility, without adding image uploads or a general agent administration panel:
+
+1. Add a role-guarded agent review page that lists pending submissions and supports approve/reject actions. Protect changes with CSRF tokens, prepared statements, role checks, and escaped output.
+2. Record the reviewing agent and review time in the schema, including a migration for the existing Docker database volume.
+3. Show published database listings alongside the ten existing static listings and provide a safe detail view for a published database listing. Repair the catalogue filters so location, price, type, and sale/rent can work across both card sources.
+4. Document how a trusted local administrator can grant the existing `agent` role to an already registered account. Keep public registration unable to grant agent access.
+
+This slice defers image uploads, a user/agent account management UI, editing/deleting published listings, saved-favorite synchronization, and converting all ten existing static detail pages to database records.
+
+Likely affected areas: `EstateAgency/properties.html`, a new dynamic property detail page, a new agent review page, a new review handler, `EstateAgency/database/schema.sql`, a migration script for existing local data, and `EstateAgency/SETUP.md`. **Status: Proposed; wait for explicit user approval before implementation.**
 
 ## Approval and decision log
 
@@ -80,8 +106,8 @@ Affected areas: `EstateAgency/register_login.html`, `EstateAgency/contact.html`,
 
 ## Next steps
 
-1. Review and scope the next feature slice: listing review/publishing, image uploads, and agent management.
-2. Present the scope and affected areas, then wait for explicit user approval before implementation.
+1. Review the proposed second slice above and obtain explicit approval before coding.
+2. After that slice, scope image uploads and agent account administration separately.
 
 ## Progress notes
 
@@ -96,3 +122,4 @@ Affected areas: `EstateAgency/register_login.html`, `EstateAgency/contact.html`,
 - 2026-12-20: Initial Docker engine check failed; Docker Desktop did not start from the sandboxed session, and `wsl --status` returned `Wsl/E_ACCESSDENIED`. An approved elevated local Docker connection later brought up the engine.
 - 2026-12-20: Docker engine became available through the elevated local Docker connection. Compose built the PHP image, initialized a fresh MySQL volume from the schema, and started the web and healthy database containers.
 - 2026-12-20: HTTP checks passed for registration, login/session, contact submission, and signed-in pending property submission. Temporary test users, messages, and properties were removed; database count checks returned zero for all three test groups. Containers remain running.
+- 2026-12-20: Audited static catalogue, filter logic, agent page, and schema; recorded the second implementation proposal. No application code changed; waiting for explicit approval.
