@@ -66,6 +66,13 @@ docker compose --env-file docker/.env cp EstateAgency/database/migrations/004_ag
 docker compose --env-file docker/.env exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" realhome_db < /tmp/004_agent_account_administration.sql'
 ```
 
+For a database that already has migration 004, apply migration 005 once:
+
+```powershell
+docker compose --env-file docker/.env cp EstateAgency/database/migrations/005_user_favorites.sql db:/tmp/005_user_favorites.sql
+docker compose --env-file docker/.env exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" realhome_db < /tmp/005_user_favorites.sql'
+```
+
 ### Bootstrap the first administrator
 
 Administrator access is never available through public registration. Register the trusted account through **Register/Login**, then use the local database administrator prompt shown above and promote that exact username once:
@@ -99,6 +106,7 @@ Confirm that exactly one account was updated. Public registration never assigns 
 - Trusted administrators manage agent access from `/admin_dashboard.php`. Trusted agents can approve or reject pending listings from `/agent_dashboard.php`. Approved listings appear in the **Recently Listed** catalogue and open a dynamic detail page.
 - A submission can include up to five validated JPEG, PNG, or WebP images (5 MB each). Images are stored outside the web root, previewed by agents during review, and served to the public only after publication.
 - The `realhome-property-uploads` Docker volume persists independently from the web container. Back it up alongside the database volume if listing photos must be retained.
+- Account favorites are stored for database-backed listings. Guest favorites remain in browser storage; legacy static property pages are not synced because they do not have database listing IDs.
 - Editing/deleting published listings is not part of the current implementation.
 - The ten original static property detail pages remain hand-authored. Their catalogue cards are marked as houses for filtering; they are not managed through the database.
 - Favorites remain in browser local storage and do not require an account.

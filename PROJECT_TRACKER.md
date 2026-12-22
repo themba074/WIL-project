@@ -45,7 +45,7 @@ Statuses: **Baseline** = exists in some form; **Proposed** = candidate work not 
 | Property image uploads | Implemented; syntax and local configuration verified | Up to five validated JPEG/PNG/WebP images are stored privately and served to agents for review and the public only after publication. |
 | Agent account administration | Implemented; local schema and access checks verified | Trusted admins can grant/revoke agent access; changes are audited, and public registration cannot assign privileged roles. |
 | Responsive and accessible UI improvements | Implemented; source review completed | Core form labels, catalogue image descriptions, live feedback, keyboard focus, reduced-motion behavior, and small-screen form spacing have been improved. |
-| Account-synced favorites | In progress; partial foundation committed | Migration/API and initial login/page integration are committed in `314ccd6`; merge/removal flow remains incomplete and needs review before use. |
+| Account-synced favorites | Implemented; verification pending | Database-backed community listings can be saved to account favorites; local guest favorites remain available. Static listings remain local because they lack database IDs. |
 | Listing owner management | Proposed | Submitters cannot yet edit or withdraw their own pending or published listings. |
 | Property enquiry workflow | Proposed | Public detail pages link to the general contact page; enquiries are not tied to a listing or routed to its submitter/agent. |
 | Catalogue data quality and pagination | Proposed | Legacy cards are static, use inconsistent details, and coexist with a capped recent community listing section. |
@@ -123,8 +123,8 @@ The audit below surfaced additional candidate work. Prioritize and approve each 
 
 ### Roadmap candidates
 
-1. **Complete account-synced favorites.** Finish merge-on-login, persistent add/remove actions, local guest behavior, and regression checks. Keep static legacy pages in local storage unless they receive database records; only database-backed listing IDs can sync to accounts.
-2. **Complete and verify the current admin/favorites foundations.** Exercise signed-in role changes and favorites flows, clean up temporary test records, and correct any issues found. The favorites implementation is currently partial.
+1. **Verify account-synced favorites.** Exercise merge-on-login, persistent add/remove actions, local guest behavior, and clean up temporary test records.
+2. **Verify administrator role changes.** Exercise signed-in role grant/revoke and audit behavior, then clean up temporary records.
 3. **Listing owner controls.** Let submitters view their own listings and edit or withdraw pending listings, with ownership checks and an audit trail. Decide separately whether published listings can be edited and whether changes require re-review.
 4. **Listing-specific enquiries.** Add a property-aware enquiry form and persist the listing reference, sender details, and message. Keep delivery in-app until a mail provider is separately approved and configured.
 5. **Catalogue consolidation and data quality.** Move legacy static listings into the database, normalize type/price/location fields and images, and remove duplicate catalogue rendering paths.
@@ -134,7 +134,7 @@ The audit below surfaced additional candidate work. Prioritize and approve each 
 
 ### Audit observations
 
-- The favorites page still contains three hard-coded sample cards, while detail-page toggles use browser local storage. Account sync is only partially wired in commit `314ccd6`; do not treat this slice as finished.
+- Favorites sync uses database IDs for published community listings. The old static property cards remain local-only until migrated to the database.
 - Legacy property detail pages and newer database-backed community listings use separate data paths. Static IDs and database IDs must not be mixed when syncing favorites or managing listings.
 - Owner-based listing administration, listing-specific enquiries, and public agent profile management are not implemented.
 - The catalogue has a fixed recent-listing limit and client-side filtering; an empty state exists for community listings, but there is no pagination.
@@ -201,3 +201,4 @@ Affected: `EstateAgency/properties.html`, `EstateAgency/listproperty.html`, `Est
 - 2026-12-20: User approved secure property image uploads. Implemented migration 003, private Docker upload volume, validated multi-image submission, agent previews, public image serving after publication, catalogue/detail galleries, and setup documentation. Applied migration 003 to the local Docker database; all PHP files passed `php -l`; confirmed upload limits (5M / 28M / 5) and the public listings endpoint returns valid JSON. A full browser upload and review cycle remains unverified.
 - 2026-12-20: User approved agent account administration. Added the `admin` role, migration 004 and role-change audit table, admin-only account page and CSRF-protected transactional role handler, local SQL bootstrap instructions, and updated the role-model documentation. Applied migration 004 locally; focused PHP syntax checks passed; verified the admin page redirects unauthenticated visitors and the role handler rejects GET requests. An authenticated admin grant/revoke cycle was not exercised because no trusted administrator account has been bootstrapped yet.
 - 2026-12-20: User approved a focused responsive/accessibility UI slice. Added accessible form labels and live status announcements, descriptions for static catalogue photos, names for minimum/maximum price filters, global keyboard focus styling, reduced-motion support, and mobile spacing for the sign-in and property submission forms. Source review and whitespace checks completed; interactive screen reader and device testing were not performed.
+- 2026-12-20: User approved account-synced favorites. Added migration 005, a session/CSRF-protected favorites API, local guest listing cards, add/remove controls for database-backed community listings, login merge for database listing links, and setup instructions. Verification pending.

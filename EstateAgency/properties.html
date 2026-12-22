@@ -568,7 +568,25 @@
           const address = document.createElement('p');
           address.className = 'property-location mb-0';
           address.textContent = property.location;
-          body.append(badge, heading, address);
+          const favoriteButton = document.createElement('button');
+          favoriteButton.type = 'button';
+          favoriteButton.className = 'btn btn-outline-danger btn-sm mt-2';
+          favoriteButton.textContent = 'Save favorite';
+          favoriteButton.setAttribute('aria-label', `Save ${property.title} to favorites`);
+          favoriteButton.addEventListener('click', async () => {
+            const favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+            if (!favorites.some(item => Number(item.id) === Number(property.id))) {
+              favorites.push({id:Number(property.id), title:property.title, location:property.location, price:property.price, link:`property.php?id=${encodeURIComponent(property.id)}`});
+              localStorage.setItem('favorites', JSON.stringify(favorites));
+            }
+            favoriteButton.textContent = 'Saved';
+            const tokenResponse = await fetch('forms/csrf-token.php', {credentials:'same-origin'});
+            if (tokenResponse.ok) {
+              const {token} = await tokenResponse.json();
+              await fetch('forms/favorites.php', {method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json','X-CSRF-Token':token}, body:JSON.stringify({ids:favorites.map(item=>Number(item.id)).filter(Boolean)})});
+            }
+          });
+          body.append(badge, heading, address, favoriteButton);
           if (Array.isArray(property.images) && property.images.length > 0) {
             const photo = document.createElement('img');
             photo.className = 'img-fluid';
