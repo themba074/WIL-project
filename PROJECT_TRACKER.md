@@ -33,12 +33,12 @@ Statuses: **Baseline** = exists in some form; **Proposed** = candidate work not 
 |---|---|---|
 | Property browsing and detail pages | Baseline | Static HTML pages and bundled property photos. |
 | Favorites | Baseline | Browser local storage; no account synchronization. |
-| User registration and login | Implemented; local run unverified | Form uses the PHP handler, creates hashed-password accounts, authenticates users, and stores a session. Public sign-up assigns only `buyer_seller`. |
-| Contact form | Implemented; local run unverified | Validated submissions are stored through PDO and receive JSON feedback. |
-| Property submission | Implemented; local run unverified | Signed-in users can submit listings saved as pending. Image uploads and management actions are deferred. |
-| Local setup and database schema documentation | Implemented; local run unverified | Added schema, `.env.example`, and `EstateAgency/SETUP.md`. |
-| Container-based local development | Implemented; engine unavailable | Added Compose services for PHP/Apache and MySQL, a PHP image with PDO MySQL, a local credentials example, and Docker run instructions. Docker Desktop engine still needs to start before containers can run. |
-| Secure, consistent PHP database layer | Implemented; local run unverified | Added shared PDO connection; all three handlers use prepared statements and environment-based configuration. |
+| User registration and login | Verified locally | Registration and login/session flows passed via HTTP in the Docker environment. Public sign-up assigns only `buyer_seller`. |
+| Contact form | Verified locally | A valid contact submission was saved and returned success through the HTTP handler. |
+| Property submission | Verified locally | A signed-in submission was saved as pending and returned the expected confirmation. Image uploads and management actions are deferred. |
+| Local setup and database schema documentation | Verified locally | Docker setup initialized the schema in a fresh local MySQL volume. |
+| Container-based local development | Verified locally | Compose config validated; PHP/Apache and MySQL containers are running, and the database reports healthy. |
+| Secure, consistent PHP database layer | Verified locally | Shared PDO connection and prepared statements were exercised by all three handlers. |
 | Authentication and role-based access | Partly implemented | Sessions and CSRF tokens are in place; public role escalation is blocked. Agent management and ownership-based listing administration remain deferred. |
 | Dynamic property search, filters, and listing pages | Proposed | Define desired search behavior before implementation. |
 | Responsive and accessible UI improvements | Proposed | Review current pages and prioritize changes with the user. |
@@ -75,12 +75,13 @@ Affected areas: `EstateAgency/register_login.html`, `EstateAgency/contact.html`,
 | 2026-12-20 | Approved creation of project tracking and agent directive documentation. | Added `AGENTS.md` and this tracker; no application code changed. |
 | 2026-12-20 | Completed read-only audit of current forms and PHP handlers. | Recorded blockers and a first implementation slice; implementation is not approved yet. |
 | 2026-12-20 | User approved the first implementation slice. | Implemented setup/schema, PDO handlers, form wiring, session authentication, contact persistence, and pending property submissions. |
+| 2026-12-20 | User approved Docker Compose as the local backend environment. | Added a PHP/Apache and MySQL Compose setup. |
+| 2026-12-20 | Verified the approved form flows in Docker. | Registration, login/session, contact submission, and pending property submission succeeded; temporary records were removed. |
 
 ## Next steps
 
-1. Start Docker Desktop and confirm the Docker engine is available, then run the Compose stack using `EstateAgency/SETUP.md`.
-2. Exercise registration, login, contact submission, and signed-in property submission against the containerized database.
-3. Review the next feature scope: listing review/publishing, images, and agent management. Request explicit approval before implementing new features.
+1. Review and scope the next feature slice: listing review/publishing, image uploads, and agent management.
+2. Present the scope and affected areas, then wait for explicit user approval before implementation.
 
 ## Progress notes
 
@@ -92,4 +93,6 @@ Affected areas: `EstateAgency/register_login.html`, `EstateAgency/contact.html`,
 - 2026-12-20: Checked local runtime availability; neither `php` nor `mysql.exe` is on PATH and the default `C:\xampp` PHP/MySQL executables are absent. Schema import and form-flow verification could not be performed.
 - 2026-12-20: Found Docker Desktop, Docker CLI 29.10.1, and Compose 5.8.1 installed. Docker engine was unavailable; launching Docker Desktop did not bring up its engine.
 - 2026-12-20: User approved Docker Compose as the local alternative. Added `compose.yaml`, `docker/php/Dockerfile`, `docker/.env.example`, and updated the setup guide. Compose configuration validation passed with `docker compose config --quiet`.
-- 2026-12-20: Docker engine remains unavailable. Docker Desktop did not start from this session, and `wsl --status` returned `Wsl/E_ACCESSDENIED`; container build and form-flow verification await Docker Desktop/WSL being available.
+- 2026-12-20: Initial Docker engine check failed; Docker Desktop did not start from the sandboxed session, and `wsl --status` returned `Wsl/E_ACCESSDENIED`. An approved elevated local Docker connection later brought up the engine.
+- 2026-12-20: Docker engine became available through the elevated local Docker connection. Compose built the PHP image, initialized a fresh MySQL volume from the schema, and started the web and healthy database containers.
+- 2026-12-20: HTTP checks passed for registration, login/session, contact submission, and signed-in pending property submission. Temporary test users, messages, and properties were removed; database count checks returned zero for all three test groups. Containers remain running.
