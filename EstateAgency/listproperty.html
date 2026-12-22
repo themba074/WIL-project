@@ -53,7 +53,7 @@
     <h2>Enter Property Details</h2>
     <div id="submission-feedback" class="alert" role="status" aria-live="polite" style="display:none"></div>
     <p>Sign in before submitting. New listings are saved for review and are not published automatically.</p>
-    <form id="property-form" action="forms/listproperty.php" method="POST">
+    <form id="property-form" action="forms/listproperty.php" method="POST" enctype="multipart/form-data">
         <input type="hidden" name="csrf_token" id="property-csrf-token">
         
         <div class="form-group">
@@ -94,6 +94,12 @@
                 <option value="sale">For sale</option>
                 <option value="rent">For rent</option>
             </select>
+        </div>
+
+        <div class="form-group">
+            <label for="property-images">Property photos (optional)</label>
+            <input type="file" id="property-images" name="images[]" accept="image/jpeg,image/png,image/webp" multiple>
+            <small>Choose up to 5 JPEG, PNG, or WebP images. Maximum 5 MB each.</small>
         </div>
         
         <button type="submit" class="btn btn-primary">Submit Property</button>
@@ -159,6 +165,9 @@
     const submissionMessages = {
         received: ['success', 'Your property was submitted for review.'],
         invalid: ['danger', 'Please check the property details and try again.'],
+        'image-count': ['danger', 'Choose no more than 5 property photos.'],
+        'image-size': ['danger', 'Each property photo must be 5 MB or smaller.'],
+        'image-invalid': ['danger', 'Use valid JPEG, PNG, or WebP image files.'],
         unavailable: ['danger', 'We could not save your submission right now. Please try again later.']
     };
     const submissionStatus = new URLSearchParams(window.location.search).get('submission');

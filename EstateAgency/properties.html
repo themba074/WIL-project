@@ -569,7 +569,16 @@
           address.className = 'property-location mb-0';
           address.textContent = property.location;
           body.append(badge, heading, address);
-          card.append(placeholder, body);
+          if (Array.isArray(property.images) && property.images.length > 0) {
+            const photo = document.createElement('img');
+            photo.className = 'img-fluid';
+            photo.src = property.images[0].url;
+            photo.alt = property.title;
+            photo.style.cssText = 'width:100%;height:220px;object-fit:cover';
+            card.append(photo, body);
+          } else {
+            card.append(placeholder, body);
+          }
           column.appendChild(card);
           communityList.appendChild(column);
         });

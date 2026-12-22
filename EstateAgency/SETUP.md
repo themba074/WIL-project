@@ -19,7 +19,7 @@ RealHome uses PHP with PDO MySQL and a local MySQL database. The recommended dev
 
 3. Open [http://localhost:8080](http://localhost:8080). The PHP/Apache container serves the `EstateAgency` folder, and the MySQL container imports `database/schema.sql` when its data volume is first created.
 
-The database is reachable only from the Compose network; the Compose file does not publish MySQL's port to the host. The app connects using the non-root `realhome` database account. Container database data persists in the named `realhome-db-data` volume when the containers stop.
+The database is reachable only from the Compose network; the Compose file does not publish MySQL's port to the host. The app connects using the non-root `realhome` database account. Container database data persists in the named `realhome-db-data` volume when the containers stop. Listing photos are stored outside the web document root in the named `realhome-property-uploads` volume mounted at `/var/www/uploads`.
 
 ## Stop and resume
 
@@ -41,7 +41,7 @@ The schema import runs only when MySQL initializes a new data volume. Existing d
 
 If you prefer not to use containers, you can run the app with PHP 8.0+ with `pdo_mysql`, MySQL/MariaDB, and Apache or PHP's built-in development server. Import `database/schema.sql` into MySQL and copy `.env.example` to `.env` in this directory. Set `REALHOME_DB_HOST`, `REALHOME_DB_PORT`, `REALHOME_DB_NAME`, `REALHOME_DB_USER`, and `REALHOME_DB_PASSWORD` for that local database account. Keep `.env` private; it is excluded from Git and blocked from direct Apache requests by `.htaccess`.
 
-The site has no seed accounts. Register through **Register/Login**. Public registration always creates a `buyer_seller` account; agent access must be provisioned separately by a trusted administrator.
+The site has no seed accounts. Register through **Register/Login**. Public registration always creates a `buyer_seller` account; agent access must be provisioned separately by a trusted administrator. The PHP upload configuration allows up to five 5 MB images per submission (JPEG, PNG, or WebP); server-side MIME and image structure checks are applied. For native PHP setups, enable the `fileinfo` extension and set `REALHOME_UPLOAD_DIR` to a writable private directory outside the document root.
 
 ### Upgrade an existing Docker database
 
@@ -50,6 +50,13 @@ The schema import runs only for a new MySQL data volume. For a database volume c
 ```powershell
 docker compose --env-file docker/.env cp EstateAgency/database/migrations/002_property_review.sql db:/tmp/002_property_review.sql
 docker compose --env-file docker/.env exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" realhome_db < /tmp/002_property_review.sql'
+```
+
+For a database that already has migration 002, apply migration 003 once:
+
+```powershell
+docker compose --env-file docker/.env cp EstateAgency/database/migrations/003_property_images.sql db:/tmp/003_property_images.sql
+docker compose --env-file docker/.env exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" realhome_db < /tmp/003_property_images.sql'
 ```
 
 ### Grant a trusted account agent access
@@ -73,7 +80,9 @@ Confirm that exactly one account was updated. Public registration never assigns 
 - Contact form submissions are saved in `contact_messages`.
 - Logged-in users can submit property details and choose sale or rent. New submissions are saved with `pending` status.
 - Trusted agents can approve or reject pending listings from `/agent_dashboard.php`. Approved listings appear in the **Recently Listed** catalogue and open a dynamic detail page.
-- Listing image uploads and editing/deleting published listings are not part of the current implementation.
+- A submission can include up to five validated JPEG, PNG, or WebP images (5 MB each). Images are stored outside the web root, previewed by agents during review, and served to the public only after publication.
+- The `realhome-property-uploads` Docker volume persists independently from the web container. Back it up alongside the database volume if listing photos must be retained.
+- Editing/deleting published listings is not part of the current implementation.
 - The ten original static property detail pages remain hand-authored. Their catalogue cards are marked as houses for filtering; they are not managed through the database.
 - Favorites remain in browser local storage and do not require an account.
 

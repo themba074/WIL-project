@@ -10,6 +10,7 @@ function escapePropertyHtml(string $value): string
 
 $propertyId = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 $property = false;
+$propertyImages = [];
 if ($propertyId !== false && $propertyId !== null) {
     try {
         $statement = databaseConnection()->prepare(
@@ -20,6 +21,13 @@ if ($propertyId !== false && $propertyId !== null) {
         );
         $statement->execute(['id' => $propertyId]);
         $property = $statement->fetch();
+        if ($property) {
+            $imageStatement = databaseConnection()->prepare(
+                'SELECT id FROM property_images WHERE property_id = :id ORDER BY position, id'
+            );
+            $imageStatement->execute(['id' => $propertyId]);
+            $propertyImages = $imageStatement->fetchAll(PDO::FETCH_COLUMN);
+        }
     } catch (PDOException $exception) {
         error_log('RealHome property detail query failed: ' . $exception->getMessage());
         http_response_code(500);
@@ -57,9 +65,17 @@ if (!$property) {
       <nav aria-label="breadcrumb" class="mb-4"><a href="properties.html">Properties</a> / <?= escapePropertyHtml((string) $property['title']) ?></nav>
       <div class="row gy-4">
         <div class="col-lg-7">
-          <div class="property-placeholder rounded d-flex align-items-center justify-content-center" style="min-height:320px;background:#eef3f5" aria-hidden="true">
-            <i class="bi bi-house-door" style="font-size:5rem;color:#32aac5"></i>
-          </div>
+            <?php if ($propertyImages !== []): ?>
+              <div class="d-flex flex-wrap gap-2">
+                <?php foreach ($propertyImages as $imageId): ?>
+                  <img src="property-image.php?id=<?= (int) $imageId ?>" alt="Photo for <?= escapePropertyHtml((string) $property['title']) ?>" class="img-fluid rounded" style="max-height:360px;object-fit:cover">
+                <?php endforeach; ?>
+              </div>
+            <?php else: ?>
+              <div class="property-placeholder rounded d-flex align-items-center justify-content-center" style="min-height:320px;background:#eef3f5" aria-hidden="true">
+                <i class="bi bi-house-door" style="font-size:5rem;color:#32aac5"></i>
+              </div>
+            <?php endif; ?>
         </div>
         <div class="col-lg-5">
           <h1><?= escapePropertyHtml((string) $property['title']) ?></h1>

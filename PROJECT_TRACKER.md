@@ -42,7 +42,7 @@ Statuses: **Baseline** = exists in some form; **Proposed** = candidate work not 
 | Authentication and role-based access | Partly implemented | Sessions and CSRF tokens are in place; public role escalation is blocked. Agent management and ownership-based listing administration remain deferred. |
 | Dynamic property search, filters, and listing pages | Implemented; HTTP routes verified | Published database listings appear in the catalogue and open a published-only detail page. Filter logic covers static and database cards; interactive browser filtering was not separately exercised. |
 | Agent review and publication workflow | Verified locally | An agent-only queue supports approve/reject and stores reviewer/time audit fields; approved listings become public. |
-| Property image uploads | Proposed; awaiting scope approval | Current submitted listings use a neutral placeholder; no image table or safe upload workflow exists. |
+| Property image uploads | Implemented; syntax and local configuration verified | Up to five validated JPEG/PNG/WebP images are stored privately and served to agents for review and the public only after publication. |
 | Agent account administration | Proposed; separate follow-on | Agent access is provisioned manually; no admin role or account management UI exists. |
 | Responsive and accessible UI improvements | Proposed | Review current pages and prioritize changes with the user. |
 
@@ -115,6 +115,8 @@ Affected areas: `EstateAgency/properties.html`, `EstateAgency/agents.html`, `Est
 
 ### Option A — secure property image uploads (recommended next)
 
+**Status: approved and implemented; verification recorded below.**
+
 Add up to five property photos to a new submission and show them to agents during review and to the public after approval.
 
 - Accept JPEG, PNG, and WebP only; validate file contents/MIME and size on the server, generate opaque filenames, and reject partial/invalid submissions with a clear message.
@@ -159,3 +161,4 @@ Out of scope: invitation emails, password resets, deleting accounts, multiple ad
 - 2026-12-20: User approved the second implementation slice. Added sale/rent submission data, agent review actions, public listing JSON and detail page, catalogue filters, and schema migration `002_property_review.sql`.
 - 2026-12-20: Applied the migration to the existing Docker database. PHP syntax checks passed; moderation HTTP checks and reviewer audit checks passed. Temporary test accounts/listings were removed. Catalogue filters were not separately browser-tested.
 - 2026-12-20: Scoped separate proposals for secure property image uploads and agent account administration. Recommended image uploads first; no application code changed.
+- 2026-12-20: User approved secure property image uploads. Implemented migration 003, private Docker upload volume, validated multi-image submission, agent previews, public image serving after publication, catalogue/detail galleries, and setup documentation. Applied migration 003 to the local Docker database; all PHP files passed `php -l`; confirmed upload limits (5M / 28M / 5) and the public listings endpoint returns valid JSON. A full browser upload and review cycle remains unverified.

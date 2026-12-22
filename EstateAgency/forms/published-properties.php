@@ -13,14 +13,32 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 
 try {
     require_once dirname(__DIR__) . '/includes/database.php';
-    $statement = databaseConnection()->query(
+    $connection = databaseConnection();
+    $statement = $connection->query(
         "SELECT id, title, location, price, listing_type, type, description
          FROM properties
          WHERE status = 'published'
          ORDER BY created_at DESC, id DESC
          LIMIT 100"
     );
-    echo json_encode($statement->fetchAll(), JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+    $properties = $statement->fetchAll();
+    if ($properties !== []) {
+        $ids = array_map(static fn (array $property): int => (int) $property['id'], $properties);
+        $marks = implode(',', array_fill(0, count($ids), '?'));
+        $imageStatement = $connection->prepare(
+            "SELECT id, property_id FROM property_images WHERE property_id IN ($marks) ORDER BY position, id"
+        );
+        $imageStatement->execute($ids);
+        $imagesByProperty = [];
+        foreach ($imageStatement->fetchAll() as $image) {
+            $imagesByProperty[(int) $image['property_id']][] = ['url' => 'property-image.php?id=' . (int) $image['id']];
+        }
+        foreach ($properties as &$property) {
+            $property['images'] = $imagesByProperty[(int) $property['id']] ?? [];
+        }
+        unset($property);
+    }
+    echo json_encode($properties, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
 } catch (PDOException $exception) {
     error_log('RealHome published listings query failed: ' . $exception->getMessage());
     http_response_code(500);

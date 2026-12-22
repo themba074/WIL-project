@@ -6,12 +6,14 @@ services:
       - "8080:80"
     volumes:
       - ./EstateAgency:/var/www/html
+      - realhome-property-uploads:/var/www/uploads
     environment:
       REALHOME_DB_HOST: db
       REALHOME_DB_PORT: "3306"
       REALHOME_DB_NAME: realhome_db
       REALHOME_DB_USER: realhome
       REALHOME_DB_PASSWORD: ${REALHOME_DB_PASSWORD:?Set REALHOME_DB_PASSWORD in docker/.env}
+      REALHOME_UPLOAD_DIR: /var/www/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -35,3 +37,4 @@ services:
 
 volumes:
   realhome-db-data:
+  realhome-property-uploads:

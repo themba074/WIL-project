@@ -40,6 +40,22 @@ try {
          ORDER BY p.created_at ASC, p.id ASC"
     );
     $properties = $statement->fetchAll();
+    if ($properties !== []) {
+        $ids = array_map(static fn (array $property): int => (int) $property['id'], $properties);
+        $marks = implode(',', array_fill(0, count($ids), '?'));
+        $imageStatement = databaseConnection()->prepare(
+            "SELECT id, property_id FROM property_images WHERE property_id IN ($marks) ORDER BY position, id"
+        );
+        $imageStatement->execute($ids);
+        $imagesByProperty = [];
+        foreach ($imageStatement->fetchAll() as $image) {
+            $imagesByProperty[(int) $image['property_id']][] = (int) $image['id'];
+        }
+        foreach ($properties as &$property) {
+            $property['image_ids'] = $imagesByProperty[(int) $property['id']] ?? [];
+        }
+        unset($property);
+    }
 } catch (PDOException $exception) {
     error_log('RealHome agent queue failed: ' . $exception->getMessage());
     $loadError = true;
@@ -85,6 +101,13 @@ try {
           <div class="col-lg-6">
             <article class="card h-100">
               <div class="card-body">
+                <?php if ($property['image_ids'] !== []): ?>
+                  <div class="d-flex flex-wrap gap-2 mb-3">
+                    <?php foreach ($property['image_ids'] as $imageId): ?>
+                      <img src="property-image.php?id=<?= (int) $imageId ?>" alt="Photo for <?= escapeHtml((string) $property['title']) ?>" style="width:140px;height:100px;object-fit:cover;border-radius:6px">
+                    <?php endforeach; ?>
+                  </div>
+                <?php endif; ?>
                 <div class="d-flex justify-content-between gap-3">
                   <h2 class="h4"><?= escapeHtml((string) $property['title']) ?></h2>
                   <span class="badge text-bg-warning align-self-start">Pending</span>
