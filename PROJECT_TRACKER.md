@@ -44,7 +44,7 @@ Statuses: **Baseline** = exists in some form; **Proposed** = candidate work not 
 | Agent review and publication workflow | Verified locally | An agent-only queue supports approve/reject and stores reviewer/time audit fields; approved listings become public. |
 | Property image uploads | Implemented; syntax and local configuration verified | Up to five validated JPEG/PNG/WebP images are stored privately and served to agents for review and the public only after publication. |
 | Agent account administration | Implemented; local schema and access checks verified | Trusted admins can grant/revoke agent access; changes are audited, and public registration cannot assign privileged roles. |
-| Responsive and accessible UI improvements | Proposed | Review current pages and prioritize changes with the user. |
+| Responsive and accessible UI improvements | Implemented; source review completed | Core form labels, catalogue image descriptions, live feedback, keyboard focus, reduced-motion behavior, and small-screen form spacing have been improved. |
 
 ## First functionality audit
 
@@ -108,12 +108,12 @@ Affected areas: `EstateAgency/properties.html`, `EstateAgency/agents.html`, `Est
 
 ## Next steps
 
-1. Review the next feature proposals below. Recommended priority: secure property image uploads.
-2. Get explicit approval for one proposal before implementation; keep the other separate.
+1. Review remaining gaps and choose a focused follow-up.
+2. Get explicit approval for each separate implementation slice.
 
 ## Next feature proposals
 
-### Option A — secure property image uploads (recommended next)
+### Option A — secure property image uploads
 
 **Status: approved and implemented; verification recorded below.**
 
@@ -142,6 +142,18 @@ Out of scope: invitation emails, password resets, deleting accounts, multiple ad
 
 **Status: approved and implemented; verification recorded below.**
 
+### Option C — responsive and accessible UI improvements
+
+**Status: approved and implemented; source review recorded below.**
+
+Improve core page forms and property catalogue access without changing the visual identity:
+
+- Add useful form labels and accessible announcements for feedback.
+- Add descriptions to catalogue property photos and accessible names to price filters.
+- Improve keyboard focus visibility, reduced-motion behavior, and small-screen form spacing.
+
+Affected: `EstateAgency/properties.html`, `EstateAgency/listproperty.html`, `EstateAgency/register_login.html`, `EstateAgency/contact.html`, and shared `EstateAgency/assets/css/main.css`.
+
 ## Progress notes
 
 - 2026-12-20: Repository cloned and initial structure inspected.
@@ -161,3 +173,4 @@ Out of scope: invitation emails, password resets, deleting accounts, multiple ad
 - 2026-12-20: Scoped separate proposals for secure property image uploads and agent account administration. Recommended image uploads first; no application code changed.
 - 2026-12-20: User approved secure property image uploads. Implemented migration 003, private Docker upload volume, validated multi-image submission, agent previews, public image serving after publication, catalogue/detail galleries, and setup documentation. Applied migration 003 to the local Docker database; all PHP files passed `php -l`; confirmed upload limits (5M / 28M / 5) and the public listings endpoint returns valid JSON. A full browser upload and review cycle remains unverified.
 - 2026-12-20: User approved agent account administration. Added the `admin` role, migration 004 and role-change audit table, admin-only account page and CSRF-protected transactional role handler, local SQL bootstrap instructions, and updated the role-model documentation. Applied migration 004 locally; focused PHP syntax checks passed; verified the admin page redirects unauthenticated visitors and the role handler rejects GET requests. An authenticated admin grant/revoke cycle was not exercised because no trusted administrator account has been bootstrapped yet.
+- 2026-12-20: User approved a focused responsive/accessibility UI slice. Added accessible form labels and live status announcements, descriptions for static catalogue photos, names for minimum/maximum price filters, global keyboard focus styling, reduced-motion support, and mobile spacing for the sign-in and property submission forms. Source review and whitespace checks completed; interactive screen reader and device testing were not performed.

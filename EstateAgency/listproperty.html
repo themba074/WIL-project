@@ -14,10 +14,11 @@
     <link href="assets/css/main.css" rel="stylesheet">
     <style>
         body { font-family: Arial, sans-serif; background-color: #f9f9f9; margin: 0; padding: 0; }
-        .container { max-width: 800px; margin: 50px auto; background-color: #fff; padding: 20px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); border-radius: 8px; }
+        .property-submit-container { max-width: 800px; margin: 50px auto; background-color: #fff; padding: 20px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); border-radius: 8px; }
         .form-group { margin-bottom: 15px; }
         label { font-weight: bold; display: block; margin-bottom: 5px; }
         input, textarea, select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        @media (max-width: 575px) { .property-submit-container { margin: 24px 12px; padding: 16px; } }
     </style>
 </head>
 <body>
@@ -49,9 +50,9 @@
 </header>
 <br><br>
 
-<div class="container">
-    <h2>Enter Property Details</h2>
-    <div id="submission-feedback" class="alert" role="status" aria-live="polite" style="display:none"></div>
+<main class="container property-submit-container">
+    <h1 class="h2">Enter Property Details</h1>
+    <div id="submission-feedback" class="alert" role="status" aria-live="polite" aria-atomic="true" style="display:none"></div>
     <p>Sign in before submitting. New listings are saved for review and are not published automatically.</p>
     <form id="property-form" action="forms/listproperty.php" method="POST" enctype="multipart/form-data">
         <input type="hidden" name="csrf_token" id="property-csrf-token">
@@ -104,7 +105,7 @@
         
         <button type="submit" class="btn btn-primary">Submit Property</button>
     </form>
-</div>
+</main>
 
 <footer id="footer" class="footer light-background">
     <div class="container">
