@@ -88,5 +88,31 @@ $_SESSION['user'] = [
     'role' => $user['role'],
 ];
 
+try {
+    $pdo = databaseConnection();
+    $pdo->beginTransaction();
+    $legacyFavorites = json_decode((string) ($_POST['favorites'] ?? '[]'), true);
+    if (is_array($legacyFavorites)) {
+        $ids = array_unique(array_filter(array_map(static function ($favorite): ?int {
+            if (!is_array($favorite)) return null;
+            $link = (string) ($favorite['link'] ?? '');
+            if (preg_match('/property\.php\?id=(\d+)/', $link, $match)) return (int) $match[1];
+            if (preg_match('/property(\d+)\.html/', $link, $match)) return (int) $match[1];
+            return null;
+        }, $legacyFavorites)));
+        if ($ids !== []) {
+            $marks = implode(',', array_fill(0, count($ids), '?'));
+            $valid = $pdo->prepare("SELECT id FROM properties WHERE id IN ($marks)");
+            $valid->execute(array_values($ids));
+            $insert = $pdo->prepare('INSERT IGNORE INTO user_favorites (user_id, property_id) VALUES (?, ?)');
+            foreach ($valid->fetchAll(PDO::FETCH_COLUMN) as $id) $insert->execute([(int) $user['id'], $id]);
+        }
+    }
+    $pdo->commit();
+} catch (Throwable $exception) {
+    if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
+    error_log('RealHome legacy favorites merge failed: ' . $exception->getMessage());
+}
+
 header('Location: ../index.html?login=success');
 exit;
