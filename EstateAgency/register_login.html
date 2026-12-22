@@ -220,7 +220,8 @@
       expired: ['warning', 'Your form session expired. Reload the page and try again.'],
       unavailable: ['danger', 'The service is temporarily unavailable. Please try again later.'],
       required: ['warning', 'Please sign in before submitting a property.'],
-      agent_required: ['warning', 'Agent access is required to review property submissions.']
+        agent_required: ['warning', 'Agent access is required to review property submissions.'],
+        admin_required: ['warning', 'Administrator access is required to manage account roles.']
     };
     const status = new URLSearchParams(window.location.search).get('auth');
     if (status && statusMessages[status]) {

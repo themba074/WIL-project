@@ -41,7 +41,7 @@ The schema import runs only when MySQL initializes a new data volume. Existing d
 
 If you prefer not to use containers, you can run the app with PHP 8.0+ with `pdo_mysql`, MySQL/MariaDB, and Apache or PHP's built-in development server. Import `database/schema.sql` into MySQL and copy `.env.example` to `.env` in this directory. Set `REALHOME_DB_HOST`, `REALHOME_DB_PORT`, `REALHOME_DB_NAME`, `REALHOME_DB_USER`, and `REALHOME_DB_PASSWORD` for that local database account. Keep `.env` private; it is excluded from Git and blocked from direct Apache requests by `.htaccess`.
 
-The site has no seed accounts. Register through **Register/Login**. Public registration always creates a `buyer_seller` account; agent access must be provisioned separately by a trusted administrator. The PHP upload configuration allows up to five 5 MB images per submission (JPEG, PNG, or WebP); server-side MIME and image structure checks are applied. For native PHP setups, enable the `fileinfo` extension and set `REALHOME_UPLOAD_DIR` to a writable private directory outside the document root.
+Register through **Register/Login**. Public registration always creates a `buyer_seller` account. Agent role changes are made by an administrator at `/admin_dashboard.php`. The PHP upload configuration allows up to five 5 MB images per submission (JPEG, PNG, or WebP); server-side MIME and image structure checks are applied. For native PHP setups, enable the `fileinfo` extension and set `REALHOME_UPLOAD_DIR` to a writable private directory outside the document root.
 
 ### Upgrade an existing Docker database
 
@@ -58,6 +58,23 @@ For a database that already has migration 002, apply migration 003 once:
 docker compose --env-file docker/.env cp EstateAgency/database/migrations/003_property_images.sql db:/tmp/003_property_images.sql
 docker compose --env-file docker/.env exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" realhome_db < /tmp/003_property_images.sql'
 ```
+
+For a database that already has migration 003, apply migration 004 once:
+
+```powershell
+docker compose --env-file docker/.env cp EstateAgency/database/migrations/004_agent_account_administration.sql db:/tmp/004_agent_account_administration.sql
+docker compose --env-file docker/.env exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" realhome_db < /tmp/004_agent_account_administration.sql'
+```
+
+### Bootstrap the first administrator
+
+Administrator access is never available through public registration. Register the trusted account through **Register/Login**, then use the local database administrator prompt shown above and promote that exact username once:
+
+```sql
+UPDATE users SET role = 'admin' WHERE username = 'trusted_admin_username';
+```
+
+Check that exactly one row was updated. The trusted admin can then open `/admin_dashboard.php` and grant or remove agent access. Administrators cannot change their own role or another administrator's role through the site. Subsequent agent role changes are recorded in `user_role_changes` with the account, acting admin, old/new role, and timestamp.
 
 ### Grant a trusted account agent access
 
@@ -79,7 +96,7 @@ Confirm that exactly one account was updated. Public registration never assigns 
 
 - Contact form submissions are saved in `contact_messages`.
 - Logged-in users can submit property details and choose sale or rent. New submissions are saved with `pending` status.
-- Trusted agents can approve or reject pending listings from `/agent_dashboard.php`. Approved listings appear in the **Recently Listed** catalogue and open a dynamic detail page.
+- Trusted administrators manage agent access from `/admin_dashboard.php`. Trusted agents can approve or reject pending listings from `/agent_dashboard.php`. Approved listings appear in the **Recently Listed** catalogue and open a dynamic detail page.
 - A submission can include up to five validated JPEG, PNG, or WebP images (5 MB each). Images are stored outside the web root, previewed by agents during review, and served to the public only after publication.
 - The `realhome-property-uploads` Docker volume persists independently from the web container. Back it up alongside the database volume if listing photos must be retained.
 - Editing/deleting published listings is not part of the current implementation.

@@ -43,7 +43,7 @@ Statuses: **Baseline** = exists in some form; **Proposed** = candidate work not 
 | Dynamic property search, filters, and listing pages | Implemented; HTTP routes verified | Published database listings appear in the catalogue and open a published-only detail page. Filter logic covers static and database cards; interactive browser filtering was not separately exercised. |
 | Agent review and publication workflow | Verified locally | An agent-only queue supports approve/reject and stores reviewer/time audit fields; approved listings become public. |
 | Property image uploads | Implemented; syntax and local configuration verified | Up to five validated JPEG/PNG/WebP images are stored privately and served to agents for review and the public only after publication. |
-| Agent account administration | Proposed; separate follow-on | Agent access is provisioned manually; no admin role or account management UI exists. |
+| Agent account administration | Implemented; local schema and access checks verified | Trusted admins can grant/revoke agent access; changes are audited, and public registration cannot assign privileged roles. |
 | Responsive and accessible UI improvements | Proposed | Review current pages and prioritize changes with the user. |
 
 ## First functionality audit
@@ -140,9 +140,7 @@ Add a protected administrator page to manage which registered accounts can revie
 
 Out of scope: invitation emails, password resets, deleting accounts, multiple administrator tiers, or changing a user's own role.
 
-**Recommendation:** implement Option A first because the moderated listing flow now displays a placeholder where listing photos belong, and it can ship without introducing a new privileged account role. Option B remains a separate, independently approved slice.
-
-**Status: Proposed; no implementation has started.**
+**Status: approved and implemented; verification recorded below.**
 
 ## Progress notes
 
@@ -162,3 +160,4 @@ Out of scope: invitation emails, password resets, deleting accounts, multiple ad
 - 2026-12-20: Applied the migration to the existing Docker database. PHP syntax checks passed; moderation HTTP checks and reviewer audit checks passed. Temporary test accounts/listings were removed. Catalogue filters were not separately browser-tested.
 - 2026-12-20: Scoped separate proposals for secure property image uploads and agent account administration. Recommended image uploads first; no application code changed.
 - 2026-12-20: User approved secure property image uploads. Implemented migration 003, private Docker upload volume, validated multi-image submission, agent previews, public image serving after publication, catalogue/detail galleries, and setup documentation. Applied migration 003 to the local Docker database; all PHP files passed `php -l`; confirmed upload limits (5M / 28M / 5) and the public listings endpoint returns valid JSON. A full browser upload and review cycle remains unverified.
+- 2026-12-20: User approved agent account administration. Added the `admin` role, migration 004 and role-change audit table, admin-only account page and CSRF-protected transactional role handler, local SQL bootstrap instructions, and updated the role-model documentation. Applied migration 004 locally; focused PHP syntax checks passed; verified the admin page redirects unauthenticated visitors and the role handler rejects GET requests. An authenticated admin grant/revoke cycle was not exercised because no trusted administrator account has been bootstrapped yet.
