@@ -42,8 +42,8 @@ Statuses: **Baseline** = exists in some form; **Proposed** = candidate work not 
 | Authentication and role-based access | Partly implemented | Sessions and CSRF tokens are in place; public role escalation is blocked. Agent management and ownership-based listing administration remain deferred. |
 | Dynamic property search, filters, and listing pages | Implemented; HTTP routes verified | Published database listings appear in the catalogue and open a published-only detail page. Filter logic covers static and database cards; interactive browser filtering was not separately exercised. |
 | Agent review and publication workflow | Verified locally | An agent-only queue supports approve/reject and stores reviewer/time audit fields; approved listings become public. |
-| Property image uploads | Proposed; separate follow-on | No image table or safe upload workflow exists. |
-| Agent account administration | Proposed; separate follow-on | Agent profiles are static; public registration correctly cannot grant the `agent` role. |
+| Property image uploads | Proposed; awaiting scope approval | Current submitted listings use a neutral placeholder; no image table or safe upload workflow exists. |
+| Agent account administration | Proposed; separate follow-on | Agent access is provisioned manually; no admin role or account management UI exists. |
 | Responsive and accessible UI improvements | Proposed | Review current pages and prioritize changes with the user. |
 
 ## First functionality audit
@@ -108,8 +108,39 @@ Affected areas: `EstateAgency/properties.html`, `EstateAgency/agents.html`, `Est
 
 ## Next steps
 
-1. Scope image uploads and agent account administration as separate proposals.
-2. Get explicit approval before implementing either feature.
+1. Review the next feature proposals below. Recommended priority: secure property image uploads.
+2. Get explicit approval for one proposal before implementation; keep the other separate.
+
+## Next feature proposals
+
+### Option A — secure property image uploads (recommended next)
+
+Add up to five property photos to a new submission and show them to agents during review and to the public after approval.
+
+- Accept JPEG, PNG, and WebP only; validate file contents/MIME and size on the server, generate opaque filenames, and reject partial/invalid submissions with a clear message.
+- Store files outside the public document root in a persistent Docker volume, and provide a configurable path for native PHP setups.
+- Add a `property_images` table and migration `003_property_images.sql`, with ordering and foreign-key cleanup.
+- Serve images through a PHP endpoint that allows agent access for review and public access only for published listings.
+- Show the first image on catalogue cards and a small gallery on the detail page; keep the current neutral placeholder for listings without images and for the static legacy listings.
+- Update `docker/php` PHP upload limits, `compose.yaml`, the upload form, review/public listing queries, and local setup instructions.
+
+Out of scope: editing/replacing images on existing listings, remote image URLs, SVG uploads, image cropping, and image moderation tooling beyond the existing listing review.
+
+### Option B — agent account administration
+
+Add a protected administrator page to manage which registered accounts can review listings.
+
+- Introduce an `admin` role and an audit table recording role changes, actor, and time.
+- Bootstrap the first administrator only through a trusted local SQL instruction; do not expose public admin registration.
+- Allow administrators to promote a `buyer_seller` to `agent` and demote an `agent` back to `buyer_seller`; prevent self-demotion and do not edit other administrator accounts.
+- Protect every role change with an admin role check, CSRF token, prepared statements, and a transaction.
+- Document the role model and initial bootstrap procedure.
+
+Out of scope: invitation emails, password resets, deleting accounts, multiple administrator tiers, or changing a user's own role.
+
+**Recommendation:** implement Option A first because the moderated listing flow now displays a placeholder where listing photos belong, and it can ship without introducing a new privileged account role. Option B remains a separate, independently approved slice.
+
+**Status: Proposed; no implementation has started.**
 
 ## Progress notes
 
@@ -127,3 +158,4 @@ Affected areas: `EstateAgency/properties.html`, `EstateAgency/agents.html`, `Est
 - 2026-12-20: Audited static catalogue, filter logic, agent page, and schema; recorded the second implementation proposal. No application code changed; waiting for explicit approval.
 - 2026-12-20: User approved the second implementation slice. Added sale/rent submission data, agent review actions, public listing JSON and detail page, catalogue filters, and schema migration `002_property_review.sql`.
 - 2026-12-20: Applied the migration to the existing Docker database. PHP syntax checks passed; moderation HTTP checks and reviewer audit checks passed. Temporary test accounts/listings were removed. Catalogue filters were not separately browser-tested.
+- 2026-12-20: Scoped separate proposals for secure property image uploads and agent account administration. Recommended image uploads first; no application code changed.
