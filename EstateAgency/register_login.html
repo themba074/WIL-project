@@ -219,7 +219,8 @@
       invalid: ['danger', 'Please check your details. Usernames must be 3–80 letters, numbers, dots, underscores, or hyphens; passwords need at least 10 characters.'],
       expired: ['warning', 'Your form session expired. Reload the page and try again.'],
       unavailable: ['danger', 'The service is temporarily unavailable. Please try again later.'],
-      required: ['warning', 'Please sign in before submitting a property.']
+      required: ['warning', 'Please sign in before submitting a property.'],
+      agent_required: ['warning', 'Agent access is required to review property submissions.']
     };
     const status = new URLSearchParams(window.location.search).get('auth');
     if (status && statusMessages[status]) {

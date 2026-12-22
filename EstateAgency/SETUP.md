@@ -43,11 +43,38 @@ If you prefer not to use containers, you can run the app with PHP 8.0+ with `pdo
 
 The site has no seed accounts. Register through **Register/Login**. Public registration always creates a `buyer_seller` account; agent access must be provisioned separately by a trusted administrator.
 
+### Upgrade an existing Docker database
+
+The schema import runs only for a new MySQL data volume. For a database volume created before the listing review fields were added, apply the migration once:
+
+```powershell
+docker compose --env-file docker/.env cp EstateAgency/database/migrations/002_property_review.sql db:/tmp/002_property_review.sql
+docker compose --env-file docker/.env exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" realhome_db < /tmp/002_property_review.sql'
+```
+
+### Grant a trusted account agent access
+
+First register the account through **Register/Login**. Then, from the repository root, open the MySQL prompt as the database administrator:
+
+```powershell
+docker compose --env-file docker/.env exec db mysql -uroot -p realhome_db
+```
+
+Enter the root password from `docker/.env`, then run this with the exact registered username:
+
+```sql
+UPDATE users SET role = 'agent' WHERE username = 'registered_username';
+```
+
+Confirm that exactly one account was updated. Public registration never assigns the agent role. Agent accounts can review and publish any pending submission.
+
 ## Current behavior and limitations
 
 - Contact form submissions are saved in `contact_messages`.
-- Logged-in users can submit property details. New submissions are stored with `pending` status and are not automatically published on the static property pages.
-- Property image uploads, listing review/publishing tools, and listing edit/delete are not part of the current implementation.
+- Logged-in users can submit property details and choose sale or rent. New submissions are saved with `pending` status.
+- Trusted agents can approve or reject pending listings from `/agent_dashboard.php`. Approved listings appear in the **Recently Listed** catalogue and open a dynamic detail page.
+- Listing image uploads and editing/deleting published listings are not part of the current implementation.
+- The ten original static property detail pages remain hand-authored. Their catalogue cards are marked as houses for filtering; they are not managed through the database.
 - Favorites remain in browser local storage and do not require an account.
 
 ## Troubleshooting

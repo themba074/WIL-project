@@ -31,15 +31,22 @@ CREATE TABLE IF NOT EXISTS properties (
   title VARCHAR(180) NOT NULL,
   location VARCHAR(255) NOT NULL,
   price DECIMAL(12, 2) NOT NULL,
+  listing_type ENUM('sale', 'rent') NOT NULL DEFAULT 'sale',
   description TEXT NOT NULL,
   type ENUM('house', 'apartment', 'condo', 'land') NOT NULL,
   status ENUM('pending', 'published', 'rejected') NOT NULL DEFAULT 'pending',
   submitted_by INT UNSIGNED NOT NULL,
+  reviewed_by INT UNSIGNED NULL,
+  reviewed_at TIMESTAMP NULL DEFAULT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_properties_status_created (status, created_at),
   KEY idx_properties_submitted_by (submitted_by),
+  KEY idx_properties_reviewed_by (reviewed_by),
   CONSTRAINT fk_properties_submitted_by
     FOREIGN KEY (submitted_by) REFERENCES users (id)
-    ON UPDATE CASCADE ON DELETE RESTRICT
+    ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_properties_reviewed_by
+    FOREIGN KEY (reviewed_by) REFERENCES users (id)
+    ON UPDATE CASCADE ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -40,8 +40,8 @@ Statuses: **Baseline** = exists in some form; **Proposed** = candidate work not 
 | Container-based local development | Verified locally | Compose config validated; PHP/Apache and MySQL containers are running, and the database reports healthy. |
 | Secure, consistent PHP database layer | Verified locally | Shared PDO connection and prepared statements were exercised by all three handlers. |
 | Authentication and role-based access | Partly implemented | Sessions and CSRF tokens are in place; public role escalation is blocked. Agent management and ownership-based listing administration remain deferred. |
-| Dynamic property search, filters, and listing pages | Proposed | Existing catalogue is static and its type/status filters do not match card content. |
-| Agent review and publication workflow | Proposed; awaiting approval | Scope proposal below adds an agent-only moderation queue and makes approved submissions publicly viewable. |
+| Dynamic property search, filters, and listing pages | Implemented; HTTP routes verified | Published database listings appear in the catalogue and open a published-only detail page. Filter logic covers static and database cards; interactive browser filtering was not separately exercised. |
+| Agent review and publication workflow | Verified locally | An agent-only queue supports approve/reject and stores reviewer/time audit fields; approved listings become public. |
 | Property image uploads | Proposed; separate follow-on | No image table or safe upload workflow exists. |
 | Agent account administration | Proposed; separate follow-on | Agent profiles are static; public registration correctly cannot grant the `agent` role. |
 | Responsive and accessible UI improvements | Proposed | Review current pages and prioritize changes with the user. |
@@ -80,7 +80,7 @@ Read-only inspection of `properties.html`, `agents.html`, and the current schema
 - The agents page has three static profiles. There is no agent dashboard or way to provision agent accounts from the site; public registration is intentionally limited to `buyer_seller`.
 - Submitted properties have no image records, and upload was deferred from the first implementation slice.
 
-### Proposed second implementation slice — awaiting approval
+### Second implementation slice — approved and implemented
 
 Deliver a moderated listing path from submission to public visibility, without adding image uploads or a general agent administration panel:
 
@@ -91,7 +91,7 @@ Deliver a moderated listing path from submission to public visibility, without a
 
 This slice defers image uploads, a user/agent account management UI, editing/deleting published listings, saved-favorite synchronization, and converting all ten existing static detail pages to database records.
 
-Likely affected areas: `EstateAgency/properties.html`, a new dynamic property detail page, a new agent review page, a new review handler, `EstateAgency/database/schema.sql`, a migration script for existing local data, and `EstateAgency/SETUP.md`. **Status: Proposed; wait for explicit user approval before implementation.**
+Affected areas: `EstateAgency/properties.html`, `EstateAgency/agents.html`, `EstateAgency/listproperty.html`, a dynamic property detail page, an agent review page, review and public-listing handlers, `EstateAgency/database/schema.sql`, migration `002_property_review.sql`, and `EstateAgency/SETUP.md`. **Status: Implemented and verified with HTTP smoke checks.** PHP syntax checks passed; interactive browser testing of the catalogue filters was not performed.
 
 ## Approval and decision log
 
@@ -103,11 +103,13 @@ Likely affected areas: `EstateAgency/properties.html`, a new dynamic property de
 | 2026-12-20 | User approved the first implementation slice. | Implemented setup/schema, PDO handlers, form wiring, session authentication, contact persistence, and pending property submissions. |
 | 2026-12-20 | User approved Docker Compose as the local backend environment. | Added a PHP/Apache and MySQL Compose setup. |
 | 2026-12-20 | Verified the approved form flows in Docker. | Registration, login/session, contact submission, and pending property submission succeeded; temporary records were removed. |
+| 2026-12-20 | User approved the second implementation slice. | Added agent moderation, public published listings and detail pages, filter fixes, and a database migration. |
+| 2026-12-20 | Verified the second slice in Docker. | Buyer submission, agent login, review queue, publish/reject actions, published-only detail access, and reviewer audit fields passed checks; temporary records were removed. |
 
 ## Next steps
 
-1. Review the proposed second slice above and obtain explicit approval before coding.
-2. After that slice, scope image uploads and agent account administration separately.
+1. Scope image uploads and agent account administration as separate proposals.
+2. Get explicit approval before implementing either feature.
 
 ## Progress notes
 
@@ -123,3 +125,5 @@ Likely affected areas: `EstateAgency/properties.html`, a new dynamic property de
 - 2026-12-20: Docker engine became available through the elevated local Docker connection. Compose built the PHP image, initialized a fresh MySQL volume from the schema, and started the web and healthy database containers.
 - 2026-12-20: HTTP checks passed for registration, login/session, contact submission, and signed-in pending property submission. Temporary test users, messages, and properties were removed; database count checks returned zero for all three test groups. Containers remain running.
 - 2026-12-20: Audited static catalogue, filter logic, agent page, and schema; recorded the second implementation proposal. No application code changed; waiting for explicit approval.
+- 2026-12-20: User approved the second implementation slice. Added sale/rent submission data, agent review actions, public listing JSON and detail page, catalogue filters, and schema migration `002_property_review.sql`.
+- 2026-12-20: Applied the migration to the existing Docker database. PHP syntax checks passed; moderation HTTP checks and reviewer audit checks passed. Temporary test accounts/listings were removed. Catalogue filters were not separately browser-tested.
