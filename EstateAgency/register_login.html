@@ -132,7 +132,6 @@
                 <form id="user-form" action="forms/auth.php" method="POST">
                   <input type="hidden" name="csrf_token" id="csrf-token">
                   <input type="hidden" name="action" id="auth-action" value="login">
-                  <input type="hidden" name="favorites" id="local-favorites" value="[]">
                   <label class="visually-hidden" for="username">Username</label>
                   <input type="text" id="username" name="username" placeholder="Username" autocomplete="username" required>
                   <label class="visually-hidden" for="password">Password</label>
@@ -280,7 +279,6 @@
         feedback.textContent = 'Please wait for the form to finish loading, then try again.';
         feedback.style.display = 'block';
       }
-      document.getElementById('local-favorites').value = localStorage.getItem('favorites') || '[]';
     });
   </script>
     

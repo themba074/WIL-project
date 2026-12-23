@@ -14,13 +14,17 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 try {
     require_once dirname(__DIR__) . '/includes/database.php';
     $connection = databaseConnection();
-    $statement = $connection->query(
+    $offset = filter_var($_GET['offset'] ?? 0, FILTER_VALIDATE_INT, ['options'=>['min_range'=>0]]);
+    if ($offset === false) { http_response_code(400); exit; }
+    $statement = $connection->prepare(
         "SELECT id, title, location, price, listing_type, type, description
          FROM properties
          WHERE status = 'published'
          ORDER BY created_at DESC, id DESC
-         LIMIT 100"
+         LIMIT 24 OFFSET ?"
     );
+    $statement->bindValue(1, $offset, PDO::PARAM_INT);
+    $statement->execute();
     $properties = $statement->fetchAll();
     if ($properties !== []) {
         $ids = array_map(static fn (array $property): int => (int) $property['id'], $properties);

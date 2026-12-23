@@ -411,6 +411,7 @@
           <p>Approved properties submitted by our community.</p>
         </div>
         <p id="community-listings-message" class="text-muted" role="status">Loading published listings…</p>
+        <button id="more-listings" type="button" class="btn btn-outline-primary" hidden>Load more listings</button>
         <div id="community-property-list" class="row gy-4"></div>
       </div>
     </section>
@@ -489,7 +490,7 @@
   <script src="assets/vendor/purecounter/purecounter_vanilla.js"></script>
 
   <!-- Main JS File -->
-  <script src="assets/js/main.js"></script>
+  <script src="assets/js/saved.js"></script><script src="assets/js/main.js"></script>
 
   <script>
     const staticPropertyCards = Array.from(document.querySelectorAll('#real-estate .card'));
@@ -527,11 +528,15 @@
 
     const communityList = document.getElementById('community-property-list');
     const communityMessage = document.getElementById('community-listings-message');
-    fetch('forms/published-properties.php')
+    const more = document.querySelector('#more-listings');
+    function loadListings() {
+    more.disabled = true;
+    fetch('forms/published-properties.php?offset=' + communityList.children.length)
       .then(response => response.ok ? response.json() : Promise.reject())
       .then(properties => {
         if (!Array.isArray(properties)) throw new Error('Unexpected listing response');
-        if (properties.length === 0) {
+        more.hidden = properties.length < 24;
+        if (properties.length === 0 && !communityList.children.length) {
           communityMessage.textContent = 'There are no approved community listings yet.';
           return;
         }
@@ -573,19 +578,9 @@
           favoriteButton.className = 'btn btn-outline-danger btn-sm mt-2';
           favoriteButton.textContent = 'Save favorite';
           favoriteButton.setAttribute('aria-label', `Save ${property.title} to favorites`);
-          favoriteButton.addEventListener('click', async () => {
-            const favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
-            if (!favorites.some(item => Number(item.id) === Number(property.id))) {
-              favorites.push({id:Number(property.id), title:property.title, location:property.location, price:property.price, link:`property.php?id=${encodeURIComponent(property.id)}`});
-              localStorage.setItem('favorites', JSON.stringify(favorites));
-            }
-            favoriteButton.textContent = 'Saved';
-            const tokenResponse = await fetch('forms/csrf-token.php', {credentials:'same-origin'});
-            if (tokenResponse.ok) {
-              const {token} = await tokenResponse.json();
-              await fetch('forms/favorites.php', {method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json','X-CSRF-Token':token}, body:JSON.stringify({ids:favorites.map(item=>Number(item.id)).filter(Boolean)})});
-            }
-          });
+          favoriteButton.style.zIndex = '2';
+          favoriteButton.style.position = 'relative';
+          favoriteButton.onclick = () => saveListing(favoriteButton, property);
           body.append(badge, heading, address, favoriteButton);
           if (Array.isArray(property.images) && property.images.length > 0) {
             const photo = document.createElement('img');
@@ -603,8 +598,13 @@
         applyPropertyFilters();
       })
       .catch(() => {
+        communityMessage.hidden = false;
+        more.hidden = false;
         communityMessage.textContent = 'Published listings are temporarily unavailable.';
-      });
+      }).finally(() => { more.disabled = false; });
+    }
+    more.onclick = loadListings;
+    loadListings();
   </script>
     
 

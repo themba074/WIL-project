@@ -84,7 +84,7 @@ if (!$property) {
           <p><strong><?= escapePropertyHtml(ucfirst((string) $property['listing_type'])) ?></strong> · <?= escapePropertyHtml(ucfirst((string) $property['type'])) ?></p>
           <h2 class="h5 mt-4">Description</h2>
           <p><?= nl2br(escapePropertyHtml((string) $property['description'])) ?></p>
-          <a class="btn btn-primary" href="contact.html">Contact RealHome</a>
+          <a class="btn btn-primary" href="contact.html?property_id=<?= (int)$propertyId ?>">Enquire about this listing</a>
         </div>
       </div>
     <?php else: ?>

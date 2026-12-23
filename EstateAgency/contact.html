@@ -153,7 +153,7 @@
                 <div class="col-md-12 text-center">
                   <div class="loading" role="status" aria-live="polite">Loading</div>
                   <div class="error-message" role="alert" aria-live="assertive"></div>
-                  <div class="sent-message" role="status" aria-live="polite">Your message has been sent. Thank you!</div>
+                  <div class="sent-message" role="status" aria-live="polite">Your message has been received. Thank you!</div>
 
                   <button type="submit">Send Message</button>
                 </div>
@@ -266,6 +266,8 @@
     
         // Create FormData object
         var formData = new FormData(this);
+        const listing = new URLSearchParams(location.search).get('property_id');
+        if (listing) formData.set('property_id',listing);
     
         // Send AJAX request
         fetch(this.action, {

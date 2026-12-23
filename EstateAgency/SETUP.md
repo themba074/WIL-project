@@ -73,6 +73,13 @@ docker compose --env-file docker/.env cp EstateAgency/database/migrations/005_us
 docker compose --env-file docker/.env exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" realhome_db < /tmp/005_user_favorites.sql'
 ```
 
+For a database that already has migration 005, apply migration 006 once:
+
+```powershell
+docker compose --env-file docker/.env cp EstateAgency/database/migrations/006_listing_workflows.sql db:/tmp/006_listing_workflows.sql
+docker compose --env-file docker/.env exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" realhome_db < /tmp/006_listing_workflows.sql'
+```
+
 ### Bootstrap the first administrator
 
 Administrator access is never available through public registration. Register the trusted account through **Register/Login**, then use the local database administrator prompt shown above and promote that exact username once:
@@ -107,9 +114,12 @@ Confirm that exactly one account was updated. Public registration never assigns 
 - A submission can include up to five validated JPEG, PNG, or WebP images (5 MB each). Images are stored outside the web root, previewed by agents during review, and served to the public only after publication.
 - The `realhome-property-uploads` Docker volume persists independently from the web container. Back it up alongside the database volume if listing photos must be retained.
 - Account favorites are stored for database-backed listings. Guest favorites remain in browser storage; legacy static property pages are not synced because they do not have database listing IDs.
+- After sign-in, the favorites page merges available guest database listings into the account. Static listing favorites remain on the device.
+- Submitters can view their listings, update a pending description, or withdraw a pending submission at `/my-listings.php`.
+- Published listing enquiries are saved with their property in `contact_messages`. Administrators can publish agent profiles at `/agent-directory.php`.
 - Editing/deleting published listings is not part of the current implementation.
 - The ten original static property detail pages remain hand-authored. Their catalogue cards are marked as houses for filtering; they are not managed through the database.
-- Favorites remain in browser local storage and do not require an account.
+- Original static listings and agent cards remain separate from the database catalogue and agent directory. Catalogue filters apply to loaded cards; community listings load 24 at a time.
 
 ## Troubleshooting
 

@@ -1,33 +1,16 @@
-function toggleFavorite(event, icon) {
-    event.preventDefault(); // Prevents default action of the link
-
-    // Find the property details
-    const property = icon.closest('.property-item');
-    const propertyData = {
-        image: property.querySelector('.property-img img').src,
-        title: property.querySelector('h3 a').textContent,
-        location: property.querySelector('p').textContent,
-        price: property.querySelector('.property-price span').textContent,
-        link: property.querySelector('h3 a').href
-    };
-
-    // Retrieve favorites from local storage
-    let favorites = JSON.parse(localStorage.getItem('favorites')) || [];
-    const isFavorite = favorites.some(fav => fav.title === propertyData.title);
-
-    // Toggle favorite status
-    if (isFavorite) {
-        favorites = favorites.filter(fav => fav.title !== propertyData.title);
-        icon.querySelector('i').classList.replace('bi-heart-fill', 'bi-heart');
-        icon.querySelector('i').classList.replace('text-danger', 'text-secondary');
-        alert('Property removed from favorites.');
-    } else {
-        favorites.push(propertyData);
-        icon.querySelector('i').classList.replace('bi-heart', 'bi-heart-fill');
-        icon.querySelector('i').classList.replace('text-secondary', 'text-danger');
-        alert('Property added to favorites.');
-    }
-
-    // Update favorites in local storage
-    localStorage.setItem('favorites', JSON.stringify(favorites));
+function toggleFavorite(event, control) {
+  event.preventDefault();
+  const link = location.pathname.split('/').pop();
+  const rows = JSON.parse(localStorage.getItem('favorites') || '[]');
+  const rest = rows.filter(row => String(row.link).split('/').pop() !== link);
+  const adding = rest.length === rows.length;
+  if (adding) {
+    const detail = label => Array.from(document.querySelectorAll('li strong'))
+      .find(node => node.textContent.trim() === label)?.parentElement.textContent.replace(label,'').trim() || '';
+    rest.push({link, title:document.querySelector('main h2')?.textContent || link,
+      location:detail('Location:'), price:detail('Price:')});
+  }
+  localStorage.setItem('favorites', JSON.stringify(rest));
+  control.querySelector('i').className = adding ? 'bi bi-heart-fill text-danger' : 'bi bi-heart text-secondary';
+  control.setAttribute('aria-label', adding ? 'Remove favorite' : 'Save favorite');
 }

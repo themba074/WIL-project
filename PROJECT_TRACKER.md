@@ -45,11 +45,11 @@ Statuses: **Baseline** = exists in some form; **Proposed** = candidate work not 
 | Property image uploads | Implemented; syntax and local configuration verified | Up to five validated JPEG/PNG/WebP images are stored privately and served to agents for review and the public only after publication. |
 | Agent account administration | Implemented; local schema and access checks verified | Trusted admins can grant/revoke agent access; changes are audited, and public registration cannot assign privileged roles. |
 | Responsive and accessible UI improvements | Implemented; source review completed | Core form labels, catalogue image descriptions, live feedback, keyboard focus, reduced-motion behavior, and small-screen form spacing have been improved. |
-| Account-synced favorites | Implemented; verification pending | Database-backed community listings can be saved to account favorites; local guest favorites remain available. Static listings remain local because they lack database IDs. |
-| Listing owner management | Proposed | Submitters cannot yet edit or withdraw their own pending or published listings. |
-| Property enquiry workflow | Proposed | Public detail pages link to the general contact page; enquiries are not tied to a listing or routed to its submitter/agent. |
-| Catalogue data quality and pagination | Proposed | Legacy cards are static, use inconsistent details, and coexist with a capped recent community listing section. |
-| Agent profile management | Proposed | Agent pages are static; agent access is managed, but profiles and contact details are not linked to accounts. |
+| Account-synced favorites | Browser verified | Database-backed favorites sync to accounts; static listings remain local. |
+| Listing owner management | HTTP verified | Submitters can update descriptions and withdraw pending listings. |
+| Property enquiry workflow | HTTP verified | Published listing enquiries are stored against the listing. Email delivery remains unconfigured. |
+| Catalogue data quality and pagination | Partially implemented | Community listings load in pages; legacy cards remain static and separate. |
+| Agent profile management | HTTP verified | Admins can publish account-linked profiles; original static cards remain. |
 | Deployment readiness and operations | Proposed | Local Docker setup is documented; production deployment, backups, monitoring, and mail delivery are not configured. |
 
 ## First functionality audit
@@ -113,6 +113,8 @@ Affected areas: `EstateAgency/properties.html`, `EstateAgency/agents.html`, `Est
 | 2026-12-20 | Verified the second slice in Docker. | Buyer submission, agent login, review queue, publish/reject actions, published-only detail access, and reviewer audit fields passed checks; temporary records were removed. |
 
 ## Next steps
+
+Following the project audit, favorites privacy and individual add/remove operations were corrected. Listing owners can edit pending descriptions or withdraw pending submissions. Listing enquiries, community catalogue pagination, and an admin-managed agent directory were added. Migration 006 was applied locally and a fresh schema imported successfully. HTTP checks passed for signed-in favorites, owner permissions, listing enquiries, agent profiles and role audit. Headless Chrome checks passed for guest favorites, sign-in merge, account removal, owner editing and withdrawal, listing enquiries, and publishing an agent profile. Temporary records were removed. Device and accessibility checks remain outstanding. Legacy listing consolidation and production hosting, backups, monitoring, and email delivery remain outstanding.
 
 1. Review remaining gaps and choose a focused follow-up.
 2. Get explicit approval for each separate implementation slice.

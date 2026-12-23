@@ -30,16 +30,6 @@ CREATE TABLE IF NOT EXISTS user_role_changes (
   CONSTRAINT fk_role_changes_actor FOREIGN KEY (changed_by) REFERENCES users (id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS contact_messages (
-  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  name VARCHAR(120) NOT NULL,
-  email VARCHAR(254) NOT NULL,
-  subject VARCHAR(200) NOT NULL,
-  message TEXT NOT NULL,
-  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE IF NOT EXISTS properties (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   title VARCHAR(180) NOT NULL,
@@ -48,7 +38,7 @@ CREATE TABLE IF NOT EXISTS properties (
   listing_type ENUM('sale', 'rent') NOT NULL DEFAULT 'sale',
   description TEXT NOT NULL,
   type ENUM('house', 'apartment', 'condo', 'land') NOT NULL,
-  status ENUM('pending', 'published', 'rejected') NOT NULL DEFAULT 'pending',
+  status ENUM('pending', 'published', 'rejected', 'withdrawn') NOT NULL DEFAULT 'pending',
   submitted_by INT UNSIGNED NOT NULL,
   reviewed_by INT UNSIGNED NULL,
   reviewed_at TIMESTAMP NULL DEFAULT NULL,
@@ -63,6 +53,18 @@ CREATE TABLE IF NOT EXISTS properties (
   CONSTRAINT fk_properties_reviewed_by
     FOREIGN KEY (reviewed_by) REFERENCES users (id)
     ON UPDATE CASCADE ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS contact_messages (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(254) NOT NULL,
+  subject VARCHAR(200) NOT NULL,
+  message TEXT NOT NULL,
+  property_id INT UNSIGNED NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  CONSTRAINT fk_contact_listing FOREIGN KEY (property_id) REFERENCES properties(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS property_images (
@@ -89,4 +91,10 @@ CREATE TABLE IF NOT EXISTS user_favorites (
   KEY idx_user_favorites_property (property_id),
   CONSTRAINT fk_user_favorites_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
   CONSTRAINT fk_user_favorites_property FOREIGN KEY (property_id) REFERENCES properties (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS agent_profiles (
+  user_id INT UNSIGNED PRIMARY KEY,
+  display_name VARCHAR(100) NOT NULL,
+  biography VARCHAR(1000) NOT NULL,
+  FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

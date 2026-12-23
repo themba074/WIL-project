@@ -36,15 +36,21 @@ if ($name === '' || strlen($name) > 120
 try {
     require_once dirname(__DIR__) . '/includes/database.php';
     $statement = databaseConnection()->prepare(
-        'INSERT INTO contact_messages (name, email, subject, message) VALUES (:name, :email, :subject, :message)'
+        "INSERT INTO contact_messages (name,email,subject,message,property_id)
+         SELECT :name,:email,:subject,:message,p.id FROM (SELECT 1) base
+         LEFT JOIN properties p ON p.id=:property AND p.status='published'
+         WHERE :general=1 OR p.id IS NOT NULL"
     );
     $statement->execute([
         'name' => $name,
         'email' => $email,
+        'property' => (int)($_POST['property_id'] ?? 0),
+        'general' => isset($_POST['property_id']) ? 0 : 1,
         'subject' => $subject,
         'message' => $message,
     ]);
-    respond(200, ['status' => 'success', 'message' => 'Your message has been sent.']);
+    if (!$statement->rowCount()) respond(422, ['status'=>'error','message'=>'This listing is unavailable.']);
+    respond(200, ['status' => 'success', 'message' => 'Your message has been received.']);
 } catch (PDOException $exception) {
     error_log('RealHome contact submission failed: ' . $exception->getMessage());
     respond(500, ['status' => 'error', 'message' => 'We could not save your message right now. Please try again later.']);
