@@ -73,6 +73,7 @@ try {
   <title>Review notifications - RealHome</title>
   <link rel="stylesheet" href="assets/vendor/bootstrap/css/bootstrap.min.css">
   <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/refresh.css?v=1">
 </head>
 <body>
 <main class="container py-4">

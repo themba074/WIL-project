@@ -2,6 +2,8 @@
 
 RealHome uses PHP with PDO MySQL and a local MySQL database. The recommended development setup is Docker Compose, so PHP, Apache, and MySQL run in containers without installing XAMPP or PHP/MySQL on Windows.
 
+The main site pages load `assets/css/refresh.css` after `main.css` for the shared visual design and responsive layouts. The homepage featured-property panel continues to use published listing data from the existing endpoint.
+
 ## Requirements
 
 - Docker Desktop installed and running with its Linux container engine available.

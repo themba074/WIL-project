@@ -47,7 +47,7 @@ Statuses: **Baseline** = exists in some form; **Proposed** = candidate work not 
 | In-app review notifications | HTTP workflow verified | Owners can view and mark review notifications read; creation is part of the review transaction. |
 | Property image uploads | Implemented; syntax and local configuration verified | Up to five validated JPEG/PNG/WebP images are stored privately and served to agents for review and the public only after publication. |
 | Agent account administration | Implemented; local schema and access checks verified | Trusted admins can grant/revoke agent access; changes are audited, and public registration cannot assign privileged roles. |
-| Responsive and accessible UI improvements | Implemented; source review completed | Core form labels, catalogue image descriptions, live feedback, keyboard focus, reduced-motion behavior, and small-screen form spacing have been improved. |
+| Responsive and accessible UI improvements | Implemented; homepage visually reviewed at desktop and mobile widths | Shared styling refreshes the navigation, cards, forms, and footer; the homepage has a responsive featured-property layout. Earlier accessibility improvements include form labels, keyboard focus, live feedback, and reduced-motion support. A full accessibility audit remains outstanding. |
 | Account-synced favorites | Browser verified | Database-backed favorites sync to accounts; static listings remain local. |
 | Listing owner management | HTTP workflow verified | Owners can edit and resubmit rejected or published listings for review, and update descriptions or withdraw pending listings. |
 | Property enquiry workflow | HTTP verified | Published listing enquiries are stored against the listing and available in the administrator inbox. Email delivery remains unconfigured. |
@@ -244,6 +244,8 @@ Improve core page forms and property catalogue access without changing the visua
 Affected: `EstateAgency/properties.html`, `EstateAgency/listproperty.html`, `EstateAgency/register_login.html`, `EstateAgency/contact.html`, and shared `EstateAgency/assets/css/main.css`.
 
 ## Progress notes
+
+- 2026-12-24: Refreshed shared site styling, introduced a responsive homepage hero using the existing featured-listing feed, improved catalogue card presentation and load-more placement, and corrected homepage service links. Visually reviewed the homepage at desktop and 390px mobile widths. Functional workflows and other pages were not tested as part of this UI change.
 
 - 2026-12-23: User approved in-app review notifications. Added migration 010, transactional notification creation, and a paginated owner-only inbox with CSRF-protected mark-as-read actions. Applied migration 010 locally and checked PHP syntax. Existing reviews were not backfilled and no email delivery was added.
 - 2026-12-23: Verified notifications through local HTTP against an isolated database. Confirmed creation for approval and rejection, no duplicate notification on repeat review, owner-only visibility and mark-as-read, CSRF rejection, escaped titles, idempotent mark-as-read, and pagination. A forced notification insert failure rolled back the review history and listing status. Temporary database and log were removed. Browser interaction was not part of this check.
