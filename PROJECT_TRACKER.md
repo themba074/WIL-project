@@ -46,7 +46,7 @@ Statuses: **Baseline** = exists in some form; **Proposed** = candidate work not 
 | Agent account administration | Implemented; local schema and access checks verified | Trusted admins can grant/revoke agent access; changes are audited, and public registration cannot assign privileged roles. |
 | Responsive and accessible UI improvements | Implemented; source review completed | Core form labels, catalogue image descriptions, live feedback, keyboard focus, reduced-motion behavior, and small-screen form spacing have been improved. |
 | Account-synced favorites | Browser verified | Database-backed favorites sync to accounts; static listings remain local. |
-| Listing owner management | Published edit implemented; verification pending | Owners can edit published details and send listings back for review, as well as update descriptions or withdraw pending listings. |
+| Listing owner management | HTTP workflow verified | Owners can edit published details and send listings back for review, as well as update descriptions or withdraw pending listings. |
 | Property enquiry workflow | HTTP verified | Published listing enquiries are stored against the listing and available in the administrator inbox. Email delivery remains unconfigured. |
 | Catalogue data quality and pagination | Imported and locally verified | Community filters run in MySQL before pagination. Ten legacy listings and 67 images were imported under the local administrator; the listing 3 address is 312 Venice Blvd. |
 | Agent profile management | Implemented | Admins can publish account-linked profiles on the Agents page; original team cards remain separate. |
@@ -130,7 +130,7 @@ The audit below surfaced additional candidate work. Prioritize and approve each 
 1. **Agent account mapping.** Match the existing team cards to actual agent accounts and review their public information before replacing those cards with account-linked profiles. The local database currently has no agent accounts or profiles.
 2. **Production readiness.** Select hosting and an email provider, set up HTTPS and secrets, schedule protected off-machine backups, and connect monitoring to the health endpoint.
 3. **Further accessibility and device review.** Check additional screen sizes, keyboard paths, and assistive technologies.
-4. **Published listing management verification.** Check owner and non-owner edits, validation, visibility through review, and retained images and favorites.
+4. **Published listing management follow-up.** Consider image replacement, richer review history, and whether owners should manage other listing statuses.
 
 ### Proposed next slice — editing published listings
 
@@ -140,7 +140,7 @@ Recommended review policy: submitting an edit changes the listing from `publishe
 
 Affected areas: `EstateAgency/my-listings.php`, the shared listing validation or submission handler, the agent review workflow, and `EstateAgency/SETUP.md`. Consider a schema migration only if a separate audit trail is added. Test owner and non-owner access, validation, visibility before and after re-approval, and retained images/favorites when verification is requested.
 
-**Status: Approved and implemented; end-to-end verification pending.**
+**Status: Implemented and verified locally through HTTP.**
 
 ### Audit observations
 
@@ -192,7 +192,8 @@ Affected: `EstateAgency/properties.html`, `EstateAgency/listproperty.html`, `Est
 
 ## Progress notes
 
-- 2026-12-23: User approved published listing editing with re-review. Owners can update the six listing fields; the atomic update enforces ownership and published status, sets pending, and clears prior reviewer metadata. Existing photos and favorites remain linked. New submissions and published edits use the same server-side validation. Original legacy source pages and images were moved outside the web root, public catalogue static cards were removed, and home page featured listings now load only published database records so older content cannot bypass review. PHP syntax checked; end-to-end workflow has not been verified.
+- 2026-12-23: User approved published listing editing with re-review. Owners can update the six listing fields; the atomic update enforces ownership and published status, sets pending, and clears prior reviewer metadata. Existing photos and favorites remain linked. New submissions and published edits use the same server-side validation. Original legacy source pages and images were moved outside the web root, public catalogue static cards were removed, and home page featured listings now load only published database records so older content cannot bypass review.
+- 2026-12-23: Verified the published edit and re-approval workflow through local HTTP with temporary accounts, a published listing, a favorite, and an image. Confirmed non-owner, invalid CSRF, and invalid price rejection; pending status and cleared reviewer fields; public detail, image, and catalogue visibility; agent approval and reviewer fields; and retained image and favorite. Temporary records and the image were removed. A separate browser interaction and the legacy link UI were not exercised in this check.
 - 2026-12-23: Checked the sign-in and registration form at 320 × 640 and the contact and property submission forms at 768 × 1024 using the browser accessibility tree. Made sign-in labels visible, kept the form within the narrow viewport, and separated the registration toggle styling from the submit button. Confirmed the registration toggle exposes the email field and labels. This focused review does not replace testing with assistive technologies or physical devices.
 - 2026-12-23: Connected the Agents page to account-linked public profiles with loading, empty, and error states. Profiles are restricted to accounts currently holding the agent role; existing team cards remain separate pending account mapping. PHP syntax was checked; the new page integration has not been exercised in a browser.
 - 2026-12-23: User chose the administrator as legacy owner and confirmed listing 3's address as 312 Venice Blvd. Added migration 007, an administrator-owned CLI importer, duplicate suppression, legacy link redirects, and account favorite conversion. Applied migration 007 locally. An isolated import rehearsal created 10 listings and 67 image records with the confirmed address; temporary resources were removed. Listing 9's placeholder detail title is replaced with its existing catalogue address during import.
