@@ -132,6 +132,16 @@ The audit below surfaced additional candidate work. Prioritize and approve each 
 3. **Further accessibility and device review.** Check additional screen sizes, keyboard paths, and assistive technologies.
 4. **Published listing management.** Decide whether owners can edit published listings and whether edits need re-review, then scope the workflow.
 
+### Proposed next slice — editing published listings
+
+Allow a listing owner to update the title, location, price, sale/rent selection, property type, and description from My Listings. Validate the same fields and limits used for new submissions, enforce ownership and CSRF checks, and apply each change atomically.
+
+Recommended review policy: submitting an edit changes the listing from `published` to `pending` and removes it from public views until an agent approves it again. Clear the previous reviewer and review time so the next decision is recorded accurately. Explain the visibility change before the owner submits. Existing images and favorites remain associated with the listing; image replacement and deleting published listings are separate work.
+
+Affected areas: `EstateAgency/my-listings.php`, the shared listing validation or submission handler, the agent review workflow, and `EstateAgency/SETUP.md`. Consider a schema migration only if a separate audit trail is added. Test owner and non-owner access, validation, visibility before and after re-approval, and retained images/favorites when verification is requested.
+
+**Status: Proposed; awaiting explicit approval.**
+
 ### Audit observations
 
 - The ten legacy property listings are imported locally and their old links redirect to database detail pages. Guest favorites remain on the device until sign-in.
