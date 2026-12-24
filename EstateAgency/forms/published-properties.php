@@ -44,7 +44,7 @@ try {
     if ($minPrice !== '') { $where[] = 'price >= ?'; $params[] = $minPrice; }
     if ($maxPrice !== '') { $where[] = 'price <= ?'; $params[] = $maxPrice; }
     $statement = $connection->prepare(
-        "SELECT id, title, location, price, listing_type, type, description
+        "SELECT id, title, location, price, listing_type, type, description, legacy_number
          FROM properties
          WHERE " . implode(' AND ', $where) . "
          ORDER BY created_at DESC, id DESC

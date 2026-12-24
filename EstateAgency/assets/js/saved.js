@@ -48,6 +48,23 @@ async function renderFavorites() {
   try {
     let account = await accountList();
     const guests = readList(guestKey);
+    if (account) {
+      const response = await fetch('forms/legacy-listings.php');
+      if (!response.ok) throw Error('Unable to load legacy listing mappings.');
+      const mapping = await response.json();
+      const legacy = readList('favorites');
+      const converted = new Set();
+      for (const item of legacy) {
+        const page = legacyPage(item);
+        const number = page && /^property(\d+)\.html$/.exec(page)?.[1];
+        const id = number && mapping[number];
+        if (id && await updateFavorite('add', id)) converted.add(page);
+      }
+      if (converted.size) {
+        localStorage.setItem('favorites', JSON.stringify(legacy.filter(item => !converted.has(legacyPage(item)))));
+        account = await accountList();
+      }
+    }
     for (const item of readList('favorites')) {
       try {
         const url = new URL(item.link, location.href);

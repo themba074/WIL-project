@@ -80,6 +80,13 @@ docker compose --env-file docker/.env cp EstateAgency/database/migrations/006_li
 docker compose --env-file docker/.env exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" realhome_db < /tmp/006_listing_workflows.sql'
 ```
 
+For a database that already has migration 006, apply migration 007 once:
+
+```powershell
+docker compose --env-file docker/.env cp EstateAgency/database/migrations/007_legacy_listings.sql db:/tmp/007_legacy_listings.sql
+docker compose --env-file docker/.env exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" realhome_db < /tmp/007_legacy_listings.sql'
+```
+
 ### Bootstrap the first administrator
 
 Administrator access is never available through public registration. Register the trusted account through **Register/Login**, then use the local database administrator prompt shown above and promote that exact username once:
@@ -89,6 +96,16 @@ UPDATE users SET role = 'admin' WHERE username = 'trusted_admin_username';
 ```
 
 Check that exactly one row was updated. The trusted admin can then open `/admin_dashboard.php` and grant or remove agent access. Administrators cannot change their own role or another administrator's role through the site. Subsequent agent role changes are recorded in `user_role_changes` with the account, acting admin, old/new role, and timestamp.
+
+### Import the legacy listings
+
+After migration 007 and administrator bootstrap, preview the existing ten static listings from the repository root, replacing `ADMIN_USERNAME` with the exact administrator username:
+
+```powershell
+docker compose --env-file docker/.env exec web php database/import-legacy.php --owner=ADMIN_USERNAME
+```
+
+Review the output and source content. To perform the import, repeat the command with `--apply`. The importer creates published database listings assigned to that admin and copies their existing gallery images to the private upload volume. It stops if any legacy records already exist. Listing 3 uses the confirmed 312 Venice Blvd address; listing 9 uses its catalogue address as its title because its detail page has placeholder text. Existing static links redirect to database detail pages after a successful import. The old pages remain available if the mapping service cannot be reached. Signed-in users' locally saved legacy favorites are moved to their account the next time they open Favorites.
 
 ### Grant a trusted account agent access
 
@@ -115,13 +132,13 @@ Confirm that exactly one account was updated. Public registration never assigns 
 - Rebuild the web image after changing PHP upload settings. PHP allows six files through to the application so that submissions containing more than five can be rejected instead of silently truncated.
 - Agent access is checked against the current database role when opening the review queue, reviewing a listing, or viewing an unpublished image. Removing agent access takes effect without waiting for another login.
 - The `realhome-property-uploads` Docker volume persists independently from the web container. Back it up alongside the database volume if listing photos must be retained.
-- Account favorites are stored for database-backed listings. Guest favorites remain in browser storage; legacy static property pages are not synced because they do not have database listing IDs.
-- After sign-in, the favorites page merges available guest database listings into the account. Static listing favorites remain on the device.
+- Account favorites are stored for database-backed listings. Guest favorites remain in browser storage; legacy favorites can sync after their listings are imported.
+- After sign-in, the favorites page merges available guest database listings into the account. Static listing favorites stay on the device until the corresponding listings are imported.
 - Submitters can view their listings, update a pending description, or withdraw a pending submission at `/my-listings.php`.
 - Published listing enquiries are saved with their property in `contact_messages`. Administrators can read recent enquiries at `/enquiries.php` and publish agent profiles at `/agent-directory.php`. The inbox is limited to administrators and displays 50 messages per page.
 - Editing/deleting published listings is not part of the current implementation.
-- The ten original static property detail pages remain hand-authored. Their catalogue cards are marked as houses for filtering; they are not managed through the database.
-- Original static listings and agent cards remain separate from the database catalogue and agent directory. Community listing filters are applied in MySQL before pagination; static cards are filtered in the browser. Community listings load 24 at a time.
+- The ten original static property pages remain available until the administrator imports them. Imported listings replace their static catalogue cards and old links redirect to the database detail pages.
+- The original static agent cards remain separate from the account-managed agent directory. Community listing filters are applied in MySQL before pagination; remaining static cards are filtered in the browser. Community listings load 24 at a time.
 
 ## Troubleshooting
 
@@ -146,7 +163,7 @@ This creates `database.sql` and `uploads.tar`. The files contain private account
 
 On 2026-12-23, a local rehearsal restored the database dump into a separate temporary database and extracted an upload archive containing a temporary marker into a separate directory. The restored database contained seven tables, and the extracted archive matched its source. The temporary resources were removed. Repeat this rehearsal for actual backups and verify representative records and images; scheduling and off-machine storage are still required.
 
-The ten legacy listings are hand-authored content and are not owned by database accounts. Before migrating them, confirm which account should own them and verify the listing information and rights to their images. The existing static agent cards likewise need to be matched to actual agent accounts before replacing them with account-managed profiles.
+The ten legacy listings are hand-authored content. The user selected an administrator as their owner; an administrator account must be bootstrapped before the importer can be run. Review the listing information and image rights before production publication. The existing static agent cards likewise need to be matched to actual agent accounts before replacing them with account-managed profiles.
 
 The third legacy catalogue card names 312 Venice Blvd, while its detail page gives 312 Beveryly Hills as the location. Resolve this discrepancy before importing that listing. Keep the static listings available until their database replacements have been reviewed and published.
 

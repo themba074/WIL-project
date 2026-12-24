@@ -48,7 +48,7 @@ Statuses: **Baseline** = exists in some form; **Proposed** = candidate work not 
 | Account-synced favorites | Browser verified | Database-backed favorites sync to accounts; static listings remain local. |
 | Listing owner management | HTTP verified | Submitters can update descriptions and withdraw pending listings. |
 | Property enquiry workflow | HTTP verified | Published listing enquiries are stored against the listing and available in the administrator inbox. Email delivery remains unconfigured. |
-| Catalogue data quality and pagination | In progress | Community filters run in MySQL before pagination; legacy cards remain static pending ownership and data review. |
+| Catalogue data quality and pagination | Import prepared; awaiting administrator account | Community filters run in MySQL before pagination. Migration 007 and the legacy importer are ready; no local administrator account exists yet. |
 | Agent profile management | HTTP verified | Admins can publish account-linked profiles; original static cards remain. |
 | Deployment readiness and operations | Partially implemented | Basic database health endpoint and local backup script added. Production deployment, off-machine backup scheduling, monitoring service, and mail delivery are not configured. |
 
@@ -187,6 +187,7 @@ Affected: `EstateAgency/properties.html`, `EstateAgency/listproperty.html`, `Est
 
 ## Progress notes
 
+- 2026-12-23: User chose the administrator as legacy owner and confirmed listing 3's address as 312 Venice Blvd. Added migration 007, an administrator-owned CLI importer, duplicate suppression, legacy link redirects, and account favorite conversion. Applied migration 007 locally. An isolated import rehearsal created 10 listings and 67 image records with the confirmed address; temporary resources were removed. The live import remains pending because the local database has no administrator account. Listing 9's placeholder detail title is replaced with its existing catalogue address during import.
 - 2026-12-23: Updated community catalogue filtering to run against all published database listings before pagination, with validated filter values and request cancellation. Legacy migration remains pending: static listings have no assigned owner, and listing 3's catalogue and detail page give different locations. The static content remains available. PHP syntax was checked; filtered catalogue behavior has not yet been verified end to end.
 - 2026-12-23: Added a basic database connectivity endpoint and a local script to export the database and property image volume to a new directory. Verified the healthy endpoint, restored a dump into a temporary database with seven tables, and restored and compared a nonempty upload archive. Temporary resources were removed. Production scheduling, secure off-machine storage, monitoring integration, and periodic restore rehearsals remain outstanding.
 - 2026-12-23: Added a paginated administrator-only enquiry inbox for database-stored contact messages. Local HTTP checks verified administrator access, buyer rejection, and escaping of message content; temporary test records were removed. Email delivery remains unconfigured.

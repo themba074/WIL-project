@@ -494,6 +494,7 @@
 
   <script>
     const staticPropertyCards = Array.from(document.querySelectorAll('#real-estate .card'));
+    let migratedLegacy = {};
     staticPropertyCards.forEach(card => {
       card.dataset.propertyType = 'house';
       const badge = card.querySelector('.sale-rent');
@@ -510,6 +511,12 @@
       const listingType = activeFilters.listing_type;
 
       document.querySelectorAll('#real-estate .card, #community-property-list .card').forEach(card => {
+        const legacyLink = card.querySelector('h3 a')?.getAttribute('href') || '';
+        const legacyMatch = /^property(\d+)\.html$/.exec(legacyLink);
+        if (legacyMatch && migratedLegacy[legacyMatch[1]]) {
+          card.parentElement.style.display = 'none';
+          return;
+        }
         const searchableLocation = [
           card.querySelector('h3 a')?.textContent || '',
           card.querySelector('.property-location')?.textContent || ''
@@ -639,7 +646,11 @@
       communityMessage.textContent = 'Loading listings…';
       loadListings();
     });
-    loadListings();
+    fetch('forms/legacy-listings.php')
+      .then(response => response.ok ? response.json() : {})
+      .then(mapping => { migratedLegacy = mapping; })
+      .catch(() => {})
+      .finally(loadListings);
   </script>
     
 
