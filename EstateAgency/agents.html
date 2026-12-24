@@ -88,11 +88,16 @@
 
     <section id="agents" class="agents section">
       <div class="container section-title" data-aos="fade-up">
-        <h2>Our Agents</h2><a href="agent-directory.php">View the current agent directory</a>
-        <p>Meet our experienced team of real estate professionals.</p>
+        <h2>Our Agents</h2>
+        <p>Meet the agents currently listed with RealHome.</p>
         <a class="btn btn-outline-primary mt-3" href="agent_dashboard.php">Agent listing review</a>
       </div>
+      <div class="container mb-5">
+        <p id="public-agents-message" role="status" aria-live="polite">Loading agent profiles…</p>
+        <div id="public-agents-list" class="row gy-4"></div>
+      </div>
       <div class="container">
+        <h2 class="h4 mb-4">Our team</h2>
         <div class="row gy-5">
           <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
             <div class="member">
@@ -144,6 +149,35 @@
     </section>
 
   </main>
+  <script>
+    const agentsMessage = document.getElementById('public-agents-message');
+    const agentsList = document.getElementById('public-agents-list');
+    fetch('forms/public-agents.php')
+      .then(response => response.ok ? response.json() : Promise.reject())
+      .then(agents => {
+        if (!Array.isArray(agents)) throw new Error('Invalid directory response');
+        agentsMessage.textContent = agents.length ? '' : 'No agent profiles have been published yet.';
+        agents.forEach(agent => {
+          const column = document.createElement('div');
+          column.className = 'col-lg-4 col-md-6';
+          const article = document.createElement('article');
+          article.className = 'card h-100';
+          const body = document.createElement('div');
+          body.className = 'card-body';
+          const name = document.createElement('h3');
+          name.className = 'h5';
+          name.textContent = agent.display_name;
+          const biography = document.createElement('p');
+          biography.className = 'mb-0';
+          biography.textContent = agent.biography;
+          body.append(name, biography);
+          article.appendChild(body);
+          column.appendChild(article);
+          agentsList.appendChild(column);
+        });
+      })
+      .catch(() => { agentsMessage.textContent = 'Agent profiles are temporarily unavailable.'; });
+  </script>
 
   <footer id="footer" class="footer light-background">
 

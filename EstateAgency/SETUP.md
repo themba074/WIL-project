@@ -136,6 +136,7 @@ Confirm that exactly one account was updated. Public registration never assigns 
 - After sign-in, the favorites page merges available guest database listings into the account. Static listing favorites stay on the device until the corresponding listings are imported.
 - Submitters can view their listings, update a pending description, or withdraw a pending submission at `/my-listings.php`.
 - Published listing enquiries are saved with their property in `contact_messages`. Administrators can read recent enquiries at `/enquiries.php` and publish agent profiles at `/agent-directory.php`. The inbox is limited to administrators and displays 50 messages per page.
+- Published profiles for accounts with the current `agent` role appear on `/agents.html`. The original team cards are displayed separately until they can be matched to real accounts.
 - Editing/deleting published listings is not part of the current implementation.
 - The ten original static property pages remain available until the administrator imports them. Imported listings replace their static catalogue cards and old links redirect to the database detail pages.
 - The original static agent cards remain separate from the account-managed agent directory. Community listing filters are applied in MySQL before pagination; remaining static cards are filtered in the browser. Community listings load 24 at a time.

@@ -49,7 +49,7 @@ Statuses: **Baseline** = exists in some form; **Proposed** = candidate work not 
 | Listing owner management | HTTP verified | Submitters can update descriptions and withdraw pending listings. |
 | Property enquiry workflow | HTTP verified | Published listing enquiries are stored against the listing and available in the administrator inbox. Email delivery remains unconfigured. |
 | Catalogue data quality and pagination | Imported and locally verified | Community filters run in MySQL before pagination. Ten legacy listings and 67 images were imported under the local administrator; the listing 3 address is 312 Venice Blvd. |
-| Agent profile management | HTTP verified | Admins can publish account-linked profiles; original static cards remain. |
+| Agent profile management | Implemented | Admins can publish account-linked profiles on the Agents page; original team cards remain separate. |
 | Deployment readiness and operations | Partially implemented | Basic database health endpoint and local backup script added. Production deployment, off-machine backup scheduling, monitoring service, and mail delivery are not configured. |
 
 ## First functionality audit
@@ -127,21 +127,16 @@ The audit below surfaced additional candidate work. Prioritize and approve each 
 
 ### Roadmap candidates
 
-1. **Verify account-synced favorites.** Exercise merge-on-login, persistent add/remove actions, local guest behavior, and clean up temporary test records.
-2. **Verify administrator role changes.** Exercise signed-in role grant/revoke and audit behavior, then clean up temporary records.
-3. **Listing owner controls.** Let submitters view their own listings and edit or withdraw pending listings, with ownership checks and an audit trail. Decide separately whether published listings can be edited and whether changes require re-review.
-4. **Listing-specific enquiries.** Add a property-aware enquiry form and persist the listing reference, sender details, and message. Keep delivery in-app until a mail provider is separately approved and configured.
-5. **Catalogue consolidation and data quality.** Move legacy static listings into the database, normalize type/price/location fields and images, and remove duplicate catalogue rendering paths.
-6. **Catalogue usability.** Add pagination or a load-more flow and server-side filters as listing volume grows; preserve accessible filter labels and empty/error states.
-7. **Agent profile management.** Store public agent profiles and connect them to agent accounts, with admin-controlled edits and public profile pages.
-8. **Production readiness.** Define hosting, HTTPS, secrets, database and upload backups, logging/monitoring, and contact email delivery before deployment.
+1. **Agent account mapping.** Match the existing team cards to actual agent accounts and review their public information before replacing those cards with account-linked profiles.
+2. **Production readiness.** Select hosting and an email provider, set up HTTPS and secrets, schedule protected off-machine backups, and connect monitoring to the health endpoint.
+3. **Further accessibility and device review.** Check additional screen sizes, keyboard paths, and assistive technologies.
+4. **Published listing management.** Decide whether owners can edit published listings and whether edits need re-review, then scope the workflow.
 
 ### Audit observations
 
-- Favorites sync uses database IDs for published community listings. The old static property cards remain local-only until migrated to the database.
-- Legacy property detail pages and newer database-backed community listings use separate data paths. Static IDs and database IDs must not be mixed when syncing favorites or managing listings.
-- Owner-based listing administration, listing-specific enquiries, and public agent profile management are not implemented.
-- The catalogue has a fixed recent-listing limit and client-side filtering; an empty state exists for community listings, but there is no pagination.
+- The ten legacy property listings are imported locally and their old links redirect to database detail pages. Guest favorites remain on the device until sign-in.
+- Pending listings can be edited or withdrawn by their owner; published listing editing is not implemented.
+- Community catalogue filters run on the server with pagination; static fallback cards are filtered in the browser.
 - Local setup is documented, but production hosting, durable off-machine backups, and outbound email are not configured.
 
 ### Option A — secure property image uploads
@@ -187,6 +182,7 @@ Affected: `EstateAgency/properties.html`, `EstateAgency/listproperty.html`, `Est
 
 ## Progress notes
 
+- 2026-12-23: Connected the Agents page to account-linked public profiles with loading, empty, and error states. Profiles are restricted to accounts currently holding the agent role; existing team cards remain separate pending account mapping. PHP syntax was checked; the new page integration has not been exercised in a browser.
 - 2026-12-23: User chose the administrator as legacy owner and confirmed listing 3's address as 312 Venice Blvd. Added migration 007, an administrator-owned CLI importer, duplicate suppression, legacy link redirects, and account favorite conversion. Applied migration 007 locally. An isolated import rehearsal created 10 listings and 67 image records with the confirmed address; temporary resources were removed. Listing 9's placeholder detail title is replaced with its existing catalogue address during import.
 - 2026-12-23: At the user's request, created the local `realhome_admin` account and imported all 10 legacy listings and 67 images. Verified administrator login, ownership, readable image files, the listing 3 address, public mapping, filtered search, detail page, and a public image response. The generated credentials are stored in the ignored local file `docker/admin-credentials.local`; they are not part of Git. The address placeholder `realhome-admin@localhost.invalid` is local-only and cannot receive email.
 - 2026-12-23: Updated community catalogue filtering to run against all published database listings before pagination, with validated filter values and request cancellation. Legacy migration remains pending: static listings have no assigned owner, and listing 3's catalogue and detail page give different locations. The static content remains available. PHP syntax was checked; filtered catalogue behavior has not yet been verified end to end.
