@@ -3,7 +3,9 @@
   const list = document.getElementById('public-agents-list');
   if (!message || !list) return;
 
-  fetch('forms/public-agents.php')
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  fetch('forms/public-agents.php', { signal: controller.signal })
     .then(response => {
       if (!response.ok) throw new Error('Directory unavailable');
       return response.json();
@@ -28,5 +30,6 @@
     })
     .catch(() => {
       message.textContent = 'Agent profiles are temporarily unavailable. Please try again later.';
-    });
+    })
+    .finally(() => clearTimeout(timeout));
 })();
