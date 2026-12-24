@@ -99,7 +99,7 @@ Check that exactly one row was updated. The trusted admin can then open `/admin_
 
 ### Import the legacy listings
 
-After migration 007 and administrator bootstrap, preview the existing ten static listings from the repository root, replacing `ADMIN_USERNAME` with the exact administrator username:
+After migration 007 and administrator bootstrap, preview the existing ten static listings from the repository root, replacing `ADMIN_USERNAME` with the exact administrator username. The existing local development database has already been imported; do not rerun the importer there:
 
 ```powershell
 docker compose --env-file docker/.env exec web php database/import-legacy.php --owner=ADMIN_USERNAME
@@ -163,7 +163,7 @@ This creates `database.sql` and `uploads.tar`. The files contain private account
 
 On 2026-12-23, a local rehearsal restored the database dump into a separate temporary database and extracted an upload archive containing a temporary marker into a separate directory. The restored database contained seven tables, and the extracted archive matched its source. The temporary resources were removed. Repeat this rehearsal for actual backups and verify representative records and images; scheduling and off-machine storage are still required.
 
-The ten legacy listings are hand-authored content. The user selected an administrator as their owner; an administrator account must be bootstrapped before the importer can be run. Review the listing information and image rights before production publication. The existing static agent cards likewise need to be matched to actual agent accounts before replacing them with account-managed profiles.
+The ten legacy listings are hand-authored content. In the current local development database they were imported under `realhome_admin`. Its generated credentials are stored in `docker/admin-credentials.local`, which is excluded from Git. Keep that file private and use this account only for local development. The placeholder email address cannot receive mail. Review the listing information and image rights before production publication. The existing static agent cards likewise need to be matched to actual agent accounts before replacing them with account-managed profiles.
 
 The third legacy catalogue card names 312 Venice Blvd, while its detail page gives 312 Beveryly Hills as the location. Resolve this discrepancy before importing that listing. Keep the static listings available until their database replacements have been reviewed and published.
 
