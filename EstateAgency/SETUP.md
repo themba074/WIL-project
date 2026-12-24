@@ -187,7 +187,9 @@ Confirm that exactly one account was updated. Public registration never assigns 
 
 The Compose configuration is for local development. Before a production launch, select a hosting environment and mail service, configure HTTPS and secret storage, and arrange monitoring. Back up the database and the property upload volume together to an off-machine destination, restrict access to the backups, and rehearse restoring both into an isolated environment. The contact form currently records enquiries in the database; it does not send email.
 
-The `/health.php` endpoint returns HTTP 200 when the application can connect to MySQL and HTTP 503 when it cannot. It is suitable for a basic availability monitor; it does not check the upload volume, email delivery, or backup health.
+The `/health.php` endpoint returns HTTP 200 only when the application can connect to MySQL and its configured property upload directory exists and is readable and writable by the web process. It returns a generic HTTP 503 response if either check fails, without exposing the underlying reason; inspect the server logs and configuration for diagnosis. The check does not create the directory or write a file. On native installations, create the configured private upload directory with appropriate permissions before using it for monitoring. Permission checks do not prove that a real upload will succeed, that the expected volume is mounted, or that existing photos are intact; email delivery and backup health are not checked. An operator can configure an external monitor to request this endpoint and alert on repeated failures, but no monitoring service is configured by this project.
+
+The endpoint was verified locally in an isolated Docker stack for healthy and missing/unreadable/unwritable upload directories, database outage and recovery, unsupported methods, and absence of probe files. This does not replace checks of actual uploads or a deployed monitoring service.
 
 For a local backup, run the following from the repository root while the database and web containers are running. Choose a new directory on a protected drive:
 
