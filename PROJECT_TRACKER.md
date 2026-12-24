@@ -185,6 +185,7 @@ Affected: `EstateAgency/properties.html`, `EstateAgency/listproperty.html`, `Est
 
 ## Progress notes
 
+- 2026-12-23: Fixed stale agent sessions retaining review and private-image access after demotion. Verified queue access and rejection of a review after demotion using a temporary account and listing, then removed them. Added client-side image count feedback and configured PHP to pass a sixth file to the server for rejection. Rebuilt the local web image from the previously built project image and verified `max_file_uploads` is 6. Static catalogue consolidation and production hosting, backups, monitoring, and email delivery remain outstanding.
 - 2026-12-20: Repository cloned and initial structure inspected.
 - 2026-12-20: Added agent directives and this project tracker; application implementation had not yet started at that point.
 - 2026-12-20: Inspected current form wiring and PHP handlers; recorded the first implementation proposal. Waiting for approval.

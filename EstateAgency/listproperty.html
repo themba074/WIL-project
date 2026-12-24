@@ -189,6 +189,13 @@
         });
 
     propertyForm.addEventListener('submit', function (event) {
+        if (document.getElementById('property-images').files.length > 5) {
+            event.preventDefault();
+            submissionFeedback.className = 'alert alert-danger';
+            submissionFeedback.textContent = 'Choose no more than 5 property photos.';
+            submissionFeedback.style.display = 'block';
+            return;
+        }
         if (!document.getElementById('property-csrf-token').value) {
             event.preventDefault();
             submissionFeedback.className = 'alert alert-warning';

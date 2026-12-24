@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit('Method not allowed.');
 }
 
-if (($_SESSION['user']['role'] ?? '') !== 'agent') {
+if (empty($_SESSION['user']['id'])) {
     http_response_code(403);
     exit('Agent access is required.');
 }
@@ -37,11 +37,13 @@ try {
     $statement = databaseConnection()->prepare(
         "UPDATE properties
          SET status = :status, reviewed_by = :reviewed_by, reviewed_at = CURRENT_TIMESTAMP
-         WHERE id = :id AND status = 'pending'"
+         WHERE id = :id AND status = 'pending'
+           AND EXISTS (SELECT 1 FROM users WHERE id = :actor_id AND role = 'agent')"
     );
     $statement->execute([
         'status' => $newStatus,
         'reviewed_by' => (int) $_SESSION['user']['id'],
+        'actor_id' => (int) $_SESSION['user']['id'],
         'id' => $propertyId,
     ]);
     redirectToReview($statement->rowCount() === 1 ? 'updated' : 'not-pending');

@@ -5,7 +5,16 @@ require_once __DIR__ . '/includes/database.php';
 require_once __DIR__ . '/includes/session.php';
 startRealHomeSession();
 
-if (($_SESSION['user']['role'] ?? '') !== 'agent') {
+try {
+    $roleQuery = databaseConnection()->prepare('SELECT role FROM users WHERE id = ?');
+    $roleQuery->execute([(int) ($_SESSION['user']['id'] ?? 0)]);
+    $currentRole = $roleQuery->fetchColumn();
+} catch (PDOException $exception) {
+    error_log('RealHome agent access check failed: ' . $exception->getMessage());
+    http_response_code(503);
+    exit('The review queue is temporarily unavailable.');
+}
+if ($currentRole !== 'agent') {
     header('Location: register_login.html?auth=agent_required');
     exit;
 }

@@ -35,8 +35,19 @@ if (!$image) {
     exit;
 }
 startRealHomeSession();
-$isAgent = ($_SESSION['user']['role'] ?? '') === 'agent';
 $isPublished = $image['status'] === 'published';
+$isAgent = false;
+if (!$isPublished && !empty($_SESSION['user']['id'])) {
+    try {
+        $roleQuery = databaseConnection()->prepare('SELECT role FROM users WHERE id = ?');
+        $roleQuery->execute([(int) $_SESSION['user']['id']]);
+        $isAgent = $roleQuery->fetchColumn() === 'agent';
+    } catch (PDOException $exception) {
+        error_log('RealHome image access check failed: ' . $exception->getMessage());
+        http_response_code(503);
+        exit;
+    }
+}
 if (!$isPublished && !$isAgent) {
     http_response_code(404);
     exit;
@@ -52,5 +63,6 @@ if (!in_array($image['mime_type'], $allowedMimeTypes, true) || !is_file($path)) 
 header('Content-Type: ' . $image['mime_type']);
 header('Content-Length: ' . (string) filesize($path));
 header('X-Content-Type-Options: nosniff');
-header($isPublished ? 'Cache-Control: public, max-age=3600' : 'Cache-Control: no-store, private');
+// Recheck publication status on every request, including after a listing is withdrawn.
+header('Cache-Control: no-store, private');
 readfile($path);
