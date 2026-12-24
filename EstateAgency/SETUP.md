@@ -195,6 +195,12 @@ For a local backup, run the following from the repository root while the databas
 ./docker/backup.ps1 -Destination 'C:\secure-backups\realhome-2026-12-23'
 ```
 
+If Windows PowerShell blocks local scripts under its execution policy, check `Get-ExecutionPolicy -List` and follow your organization's policy. Where permitted, run this repository script in a single process without changing the machine-wide policy:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\docker\backup.ps1 -Destination 'C:\secure-backups\realhome-2026-12-23'
+```
+
 This creates `database.sql`, `uploads.tar`, and `manifest.json` with file sizes and SHA-256 hashes. An `INCOMPLETE` marker is created at the start and removed only after both files and the manifest have been written. Treat a backup as incomplete if the marker is present, the manifest is missing, or the command fails. Do not reuse an incomplete destination; investigate and start again in a new directory.
 
 The files contain private account and enquiry data and property photos; restrict access and move a copy to a protected off-machine location. The database dump and image archive are captured sequentially, so pause listing and upload changes throughout the backup to keep them consistent. The hashes detect accidental corruption; they do not authenticate the backup or encrypt it. Protect the manifest and backup together, and restore only from a trusted source.
@@ -207,6 +213,12 @@ The following PowerShell procedure verifies a completed `realhome-backup-v1` bac
 
    ```powershell
    $backupDir = 'C:\secure-backups\realhome-2026-12-23'
+   function Get-BackupSha256([string] $Path) {
+       $sha = [System.Security.Cryptography.SHA256]::Create()
+       $stream = [IO.File]::OpenRead($Path)
+       try { return ([BitConverter]::ToString($sha.ComputeHash($stream))).Replace('-', '').ToLowerInvariant() }
+       finally { $stream.Dispose(); $sha.Dispose() }
+   }
    if (Test-Path -LiteralPath (Join-Path $backupDir 'INCOMPLETE')) { throw 'Backup is incomplete.' }
    $manifest = Get-Content -Raw -LiteralPath (Join-Path $backupDir 'manifest.json') | ConvertFrom-Json
    if ($manifest.format -ne 'realhome-backup-v1' -or @($manifest.files).Count -ne 2) { throw 'Invalid backup manifest.' }
@@ -215,7 +227,7 @@ The following PowerShell procedure verifies a completed `realhome-backup-v1` bac
        if ($entry.Count -ne 1) { throw "Missing or duplicate manifest entry: $name" }
        $file = Get-Item -LiteralPath (Join-Path $backupDir $name)
        if ($file.Length -ne $entry[0].bytes -or
-           (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash -ne $entry[0].sha256) {
+           (Get-BackupSha256 $file.FullName) -ne $entry[0].sha256) {
            throw "Backup verification failed: $name"
        }
    }
@@ -249,7 +261,7 @@ The following PowerShell procedure verifies a completed `realhome-backup-v1` bac
 
 4. Inspect representative records and photos and confirm that referenced images are present. Record the outcome and elapsed recovery time without exposing private data. When finished, remove **only** the disposable container created above: `docker rm -f $restoreContainer`. This deletes the rehearsal data. Production recovery requires a separate, approved plan for its target environment.
 
-On 2026-12-23, a local rehearsal restored the database dump into a separate temporary database and extracted an upload archive containing a temporary marker into a separate directory. The restored database contained seven tables, and the extracted archive matched its source. The temporary resources were removed. Repeat this rehearsal for actual backups and verify representative records and images; scheduling and off-machine storage are still required.
+On 2026-12-24, the new backup and manifest were rehearsed against an isolated Docker database and upload volume with synthetic data. The database and referenced upload were restored into a separate network-isolated MySQL container. Incomplete and missing manifests, altered archives, and attempts to overwrite an existing backup were rejected. The temporary resources were removed. Repeat this rehearsal for actual backups and verify representative records and images; scheduling and off-machine storage are still required.
 
 The ten legacy listings are hand-authored content. In the current local development database they were imported under `realhome_admin`. Its generated credentials are stored in `docker/admin-credentials.local`, which is excluded from Git. Keep that file private and use this account only for local development. The placeholder email address cannot receive mail. Review the listing information and image rights before production publication. The existing static agent cards likewise need to be matched to actual agent accounts before replacing them with account-managed profiles.
 
