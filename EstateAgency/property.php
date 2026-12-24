@@ -52,12 +52,12 @@ if (!$property) {
   <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
   <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
   <link href="assets/css/main.css" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/refresh.css?v=2">
+  <link rel="stylesheet" href="assets/css/refresh.css?v=4">
 </head>
 <body>
   <header class="header d-flex align-items-center">
     <div class="container d-flex align-items-center justify-content-between">
-      <a class="logo" href="index.html"><h1 class="sitename">Real<span>Home</span></h1></a>
+      <a class="logo" href="index.html"><img src="assets/img/2024-10-27.png" alt=""><h1 class="sitename">Real<span>Home</span></h1></a>
       <nav><a href="properties.html">Properties</a> <a href="contact.html">Contact</a></nav>
     </div>
   </header>

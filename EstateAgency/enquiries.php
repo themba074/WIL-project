@@ -56,7 +56,7 @@ function escapeEnquiry(string $value): string
   <title>Enquiries - RealHome</title>
   <link rel="stylesheet" href="assets/vendor/bootstrap/css/bootstrap.min.css">
   <link rel="stylesheet" href="assets/css/main.css">
-  <link rel="stylesheet" href="assets/css/refresh.css?v=2">
+  <link rel="stylesheet" href="assets/css/refresh.css?v=4">
 </head>
 <body>
 <main class="container py-5">

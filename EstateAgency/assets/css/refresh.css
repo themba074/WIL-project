@@ -23,6 +23,7 @@ a:hover { color: #093f43; }
   box-shadow: 0 1px 0 rgba(23, 52, 58, .09);
 }
 .header > .logo { display: none; }
+.header a.logo img { width: 48px; height: 48px; max-height: none; object-fit: contain; margin-right: 8px; }
 .header .logo h1 { color: var(--rh-ink); font-size: 27px; letter-spacing: -.06em; }
 .header .logo h1 span { color: var(--rh-teal); }
 @media (min-width: 1200px) {

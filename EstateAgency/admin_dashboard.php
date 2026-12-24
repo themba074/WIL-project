@@ -54,7 +54,7 @@ if (empty($_SESSION['csrf_token'])) {
   <title>Account Administration - RealHome</title>
   <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
   <link href="assets/css/main.css" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/refresh.css?v=2">
+  <link rel="stylesheet" href="assets/css/refresh.css?v=4">
 </head>
 <body>
   <main class="container py-5">

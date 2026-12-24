@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
 function html($value){return htmlspecialchars((string)$value,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
 ?>
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Agent directory – RealHome</title>
-<link rel="stylesheet" href="assets/vendor/bootstrap/css/bootstrap.min.css"><link rel="stylesheet" href="assets/css/main.css"><link rel="stylesheet" href="assets/css/refresh.css?v=3"><main class="container py-4"><a href="index.html">RealHome</a><h1>Agent directory</h1>
+<link rel="stylesheet" href="assets/vendor/bootstrap/css/bootstrap.min.css"><link rel="stylesheet" href="assets/css/main.css"><link rel="stylesheet" href="assets/css/refresh.css?v=4"><main class="container py-4"><a href="index.html">RealHome</a><h1>Agent directory</h1>
 <?php if (($_GET['status'] ?? '') === 'saved'): ?><p role="status">The agent profile was saved.</p><?php endif; ?>
 <?php $profiles=$db->query("SELECT display_name,biography FROM agent_profiles JOIN users ON users.id=user_id WHERE role='agent' ORDER BY display_name")->fetchAll();
 if (!$profiles): ?><p>No agent profiles have been published yet.</p><?php endif; foreach ($profiles as $profile): ?>
