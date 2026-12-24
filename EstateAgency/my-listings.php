@@ -161,6 +161,7 @@ $feedback = $messages[(string) ($_GET['status'] ?? '')] ?? null;
 <body>
 <main class="container py-4">
   <a href="listproperty.html">Submit a property</a>
+  <a class="ms-3" href="notifications.php">Review notifications</a>
   <h1>My listings</h1>
   <?php if ($feedback): ?><div class="alert alert-<?= esc($feedback[0]) ?>" role="status"><?= esc($feedback[1]) ?></div><?php endif; ?>
   <?php if ($rows === []): ?><p>You have no submissions yet.</p><?php endif; ?>

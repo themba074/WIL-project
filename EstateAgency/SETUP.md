@@ -101,6 +101,13 @@ docker compose --env-file docker/.env cp EstateAgency/database/migrations/009_re
 docker compose --env-file docker/.env exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" realhome_db < /tmp/009_review_reasons.sql'
 ```
 
+For a database that already has migration 009, apply migration 010 once:
+
+```powershell
+docker compose --env-file docker/.env cp EstateAgency/database/migrations/010_review_notifications.sql db:/tmp/010_review_notifications.sql
+docker compose --env-file docker/.env exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" realhome_db < /tmp/010_review_notifications.sql'
+```
+
 ### Bootstrap the first administrator
 
 Administrator access is never available through public registration. Register the trusted account through **Register/Login**, then use the local database administrator prompt shown above and promote that exact username once:
@@ -144,6 +151,7 @@ Confirm that exactly one account was updated. Public registration never assigns 
 - Trusted administrators manage agent access from `/admin_dashboard.php`. Trusted agents can approve or reject pending listings from `/agent_dashboard.php`. Approved listings appear in the **Recently Listed** catalogue and open a dynamic detail page.
 - Agent approvals and rejections after migration 008 are recorded with the reviewer and time. Agents can see history for listings in the review queue, and owners can see history for their own listings in My Listings. Earlier decisions are not backfilled.
 - Agents must provide a reason of 1–1000 characters when rejecting a listing. The reason is visible to its owner and review agents in the review history. Older reviews can have no reason, and approvals do not record one.
+- Owners receive an in-app notification for each approval or rejection recorded after migration 010. From My Listings, open Review notifications to see the listing, decision, time, and read status, or mark an item read. Existing decisions are not backfilled; email is not sent.
 - Rejection feedback, validation, access controls, resubmission, and rollback after a forced history insert failure were checked locally through HTTP with an isolated database. Browser interaction was not part of that check.
 - The review-history workflow was checked locally over HTTP, including ownership boundaries, duplicate decisions, and rollback after a forced history insert failure. The check used an isolated database; browser interaction was not part of it.
 - A submission can include up to five validated JPEG, PNG, or WebP images (5 MB each). Images are stored outside the web root, previewed by agents during review, and served to the public only after publication.

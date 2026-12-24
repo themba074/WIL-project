@@ -44,6 +44,7 @@ Statuses: **Baseline** = exists in some form; **Proposed** = candidate work not 
 | Agent review and publication workflow | Verified locally | An agent-only queue supports approve/reject and stores reviewer/time audit fields; approved listings become public. |
 | Listing review history | HTTP workflow verified | Future approval and rejection events are written transactionally and shown to listing owners and review agents. |
 | Rejection feedback | HTTP workflow verified | Agents provide an owner-visible reason when rejecting a listing; previous review records remain valid. |
+| In-app review notifications | Implemented; verification pending | Owners can view and mark review notifications read; creation is part of the review transaction. |
 | Property image uploads | Implemented; syntax and local configuration verified | Up to five validated JPEG/PNG/WebP images are stored privately and served to agents for review and the public only after publication. |
 | Agent account administration | Implemented; local schema and access checks verified | Trusted admins can grant/revoke agent access; changes are audited, and public registration cannot assign privileged roles. |
 | Responsive and accessible UI improvements | Implemented; source review completed | Core form labels, catalogue image descriptions, live feedback, keyboard focus, reduced-motion behavior, and small-screen form spacing have been improved. |
@@ -142,7 +143,7 @@ Add a notification table and migration, an owner-only notifications page linked 
 
 Affected areas: `EstateAgency/database/schema.sql`, a new migration, `EstateAgency/forms/review-property.php`, the notifications page and handler, `EstateAgency/my-listings.php`, and `EstateAgency/SETUP.md`.
 
-**Status: Proposed; awaiting explicit approval.**
+**Status: Approved and implemented; workflow verification pending.**
 
 ### Proposed next slice — rejection reasons
 
@@ -244,6 +245,7 @@ Affected: `EstateAgency/properties.html`, `EstateAgency/listproperty.html`, `Est
 
 ## Progress notes
 
+- 2026-12-23: User approved in-app review notifications. Added migration 010, transactional notification creation, and a paginated owner-only inbox with CSRF-protected mark-as-read actions. Applied migration 010 locally and checked PHP syntax. End-to-end, authorization, and forced-rollback behavior remain unverified. Existing reviews were not backfilled and no email delivery was added.
 - 2026-12-23: User approved rejection feedback. Added a nullable reason to review history and migration 009, server-side validation for rejection reasons, and escaped reason display for owners and review agents. Applied migration 009 locally and checked PHP syntax. Existing review rows remain unchanged.
 - 2026-12-23: Verified rejection feedback end to end through local HTTP against an isolated database. Confirmed missing, whitespace, oversized, and invalid UTF-8 reasons are rejected; role and CSRF checks; escaped owner and agent displays; resubmission and approval; approval without a reason; and compatibility with older review rows. A forced history insert failure rolled back the status and reviewer fields. Temporary resources were removed. Browser interaction was not included.
 - 2026-12-23: User approved rejected listing resubmission. Owners can edit the existing listing fields and return a rejected listing to pending review; an ownership- and status-checked update preserves its images, favorites, and review history and clears the current reviewer fields. No schema migration was needed.

@@ -69,6 +69,11 @@ try {
          SELECT id, reviewed_by, :decision, :reason, reviewed_at FROM properties WHERE id = :id'
     );
     $history->execute(['decision' => $decision === 'approve' ? 'approved' : 'rejected', 'reason' => $reason, 'id' => $propertyId]);
+    $reviewId = (int) $db->lastInsertId();
+    $notification = $db->prepare(
+        'INSERT INTO review_notifications (user_id, review_id) SELECT submitted_by, :review_id FROM properties WHERE id = :property_id'
+    );
+    $notification->execute(['review_id' => $reviewId, 'property_id' => $propertyId]);
     $db->commit();
     redirectToReview('updated');
 } catch (PDOException $exception) {
