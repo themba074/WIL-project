@@ -122,13 +122,16 @@ function storePropertyImages(?array $files): array
 }
 
 /** @param array<int, array{storage_name: string}> $images */
-function deleteStoredPropertyImages(array $images): void
+function deleteStoredPropertyImages(array $images): bool
 {
     $directory = propertyImageDirectory();
+    $success = true;
     foreach ($images as $image) {
         $path = $directory . DIRECTORY_SEPARATOR . basename($image['storage_name']);
-        if (is_file($path)) {
-            @unlink($path);
+        if (is_file($path) && !@unlink($path)) {
+            error_log('RealHome could not remove property image: ' . basename($image['storage_name']));
+            $success = false;
         }
     }
+    return $success;
 }

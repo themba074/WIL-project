@@ -135,10 +135,11 @@ Confirm that exactly one account was updated. Public registration never assigns 
 - Account favorites are stored for database-backed listings. Guest favorites remain in browser storage; legacy favorites can sync after their listings are imported.
 - After sign-in, the favorites page merges available guest database listings into the account. Static listing favorites stay on the device until the corresponding listings are imported.
 - Submitters can view their listings, update a pending description, or withdraw a pending submission at `/my-listings.php`. They can also edit the title, location, price, listing type, property type, and description of a published listing. Saving published changes returns the listing to pending review and hides it until an agent approves it again. Existing photos and favorites remain attached.
+- Owners can replace all photos on a pending or published listing from My Listings by uploading one to five JPEG, PNG, or WebP files, each at most 5 MB. Replacing photos on a published listing returns it to pending review. Existing listing details and favorites remain linked. Invalid uploads leave the existing images in place.
 - The owner edit and agent re-approval path was checked locally over HTTP with temporary data, including ownership and CSRF rejection, public visibility, and retention of images and favorites. The browser interaction and legacy link UI were not part of that check.
 - Published listing enquiries are saved with their property in `contact_messages`. Administrators can read recent enquiries at `/enquiries.php` and publish agent profiles at `/agent-directory.php`. The inbox is limited to administrators and displays 50 messages per page.
 - Published profiles for accounts with the current `agent` role appear on `/agents.html`. The original team cards are displayed separately until they can be matched to real accounts.
-- Replacing images or deleting published listings is not part of the current implementation.
+- Deleting individual images or published listings is not part of the current implementation.
 - The original property source pages are kept outside the web root for importing. Old property links resolve to published database records and show an unavailable message while those records are pending review.
 - The original static agent cards remain separate from the account-managed agent directory. Catalogue listing filters are applied in MySQL before pagination. Listings load 24 at a time.
 
@@ -148,6 +149,7 @@ Confirm that exactly one account was updated. Public registration never assigns 
 - If the web service cannot connect to MySQL, check `docker compose --env-file docker/.env logs db web` and confirm both passwords are set in `docker/.env`.
 - If PHP reports that the MySQL driver is missing, rebuild the web image with `docker compose --env-file docker/.env up --build -d`.
 - PHP logs details for server-side database errors; the browser receives a generic error message rather than database credentials or raw SQL errors.
+- If image replacement reports that old files need cleanup, inspect the web container logs for the generated filenames. Before deleting any unreferenced files from the private upload directory, verify they are not referenced by any `property_images` row and preserve a backup. A connection failure during commit can leave the outcome uncertain; inspect the listing and logs before retrying or removing files.
 
 ## Production planning
 

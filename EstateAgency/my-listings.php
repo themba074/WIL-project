@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/database.php';
 require_once __DIR__ . '/includes/session.php';
 require_once __DIR__ . '/includes/listing-validation.php';
+require_once __DIR__ . '/includes/property-images.php';
 startRealHomeSession();
 header('Cache-Control: no-store, private');
 
@@ -20,6 +21,13 @@ $messages = [
     'invalid' => ['danger', 'Please check all fields and try again.'],
     'unavailable' => ['warning', 'The listing could not be changed. It may no longer be in the expected status.'],
     'error' => ['danger', 'The listing could not be saved. Please try again later.'],
+    'images-saved' => ['success', 'Your listing photos were replaced.'],
+    'images-submitted' => ['success', 'Your new photos were submitted for review. The listing is hidden until approved.'],
+    'images-cleanup' => ['warning', 'Your photos were replaced, but some old files need administrator cleanup.'],
+    'images-cleanup-published' => ['warning', 'Your new photos were submitted for review, but some old files need administrator cleanup. The listing is hidden until approved.'],
+    'image-count' => ['danger', 'Choose no more than five photos.'],
+    'image-size' => ['danger', 'Each photo must be 5 MB or smaller.'],
+    'image-invalid' => ['danger', 'Choose at least one valid JPEG, PNG, or WebP photo.'],
 ];
 function listingRedirect(string $status): void
 {
@@ -41,6 +49,54 @@ try {
         $propertyId = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         $action = $_POST['action'] ?? '';
         if (!$propertyId || !is_string($action)) listingRedirect('invalid');
+        if ($action === 'replace_images') {
+            $expectedStatus = $_POST['expected_status'] ?? null;
+            if (!is_string($expectedStatus) || !in_array($expectedStatus, ['pending', 'published'], true)) listingRedirect('invalid');
+            $newImages = [];
+            $commitAttempted = false;
+            try {
+                $db->beginTransaction();
+                $lock = $db->prepare('SELECT status FROM properties WHERE id=? AND submitted_by=? FOR UPDATE');
+                $lock->execute([$propertyId, $userId]);
+                if ($lock->fetchColumn() !== $expectedStatus) {
+                    $db->rollBack();
+                    listingRedirect('unavailable');
+                }
+                $newImages = storePropertyImages($_FILES['images'] ?? null);
+                if ($newImages === []) throw new PropertyImageUploadException('image-invalid');
+                $oldQuery = $db->prepare('SELECT storage_name FROM property_images WHERE property_id=?');
+                $oldQuery->execute([$propertyId]);
+                $oldImages = $oldQuery->fetchAll();
+                $db->prepare('DELETE FROM property_images WHERE property_id=?')->execute([$propertyId]);
+                $insertImage = $db->prepare('INSERT INTO property_images (property_id, storage_name, mime_type, file_size, position) VALUES (?, ?, ?, ?, ?)');
+                foreach ($newImages as $image) {
+                    $insertImage->execute([$propertyId, $image['storage_name'], $image['mime_type'], $image['file_size'], $image['position']]);
+                }
+                if ($expectedStatus === 'published') {
+                    $update = $db->prepare("UPDATE properties SET status='pending', reviewed_by=NULL, reviewed_at=NULL WHERE id=? AND submitted_by=? AND status='published'");
+                    $update->execute([$propertyId, $userId]);
+                    if ($update->rowCount() !== 1) throw new RuntimeException('Listing status changed.');
+                }
+                $commitAttempted = true;
+                $db->commit();
+            } catch (Throwable $exception) {
+                $rolledBack = false;
+                if ($db->inTransaction()) {
+                    $db->rollBack();
+                    $rolledBack = true;
+                }
+                if (!$commitAttempted || $rolledBack) {
+                    deleteStoredPropertyImages($newImages);
+                } else {
+                    error_log('RealHome image replacement commit outcome is uncertain; retain new files for administrator inspection.');
+                }
+                if ($exception instanceof PropertyImageUploadException) listingRedirect($exception->status);
+                error_log('RealHome image replacement failed: ' . $exception->getMessage());
+                listingRedirect('error');
+            }
+            if (!deleteStoredPropertyImages($oldImages)) listingRedirect($expectedStatus === 'published' ? 'images-cleanup-published' : 'images-cleanup');
+            listingRedirect($expectedStatus === 'published' ? 'images-submitted' : 'images-saved');
+        }
         if ($action === 'withdraw') {
             $update = $db->prepare("UPDATE properties SET status='withdrawn' WHERE id=? AND submitted_by=? AND status='pending'");
             $update->execute([$propertyId, $userId]);
@@ -131,6 +187,22 @@ $feedback = $messages[(string) ($_GET['status'] ?? '')] ?? null;
             <div class="col-md-4"><label class="form-label" for="listing-type-<?= (int) $row['id'] ?>">Listing type</label><select class="form-select" id="listing-type-<?= (int) $row['id'] ?>" name="listing_type" required><?php foreach (['sale' => 'For sale', 'rent' => 'For rent'] as $value => $label): ?><option value="<?= esc($value) ?>" <?= $row['listing_type'] === $value ? 'selected' : '' ?>><?= esc($label) ?></option><?php endforeach; ?></select></div>
             <div class="col-12"><label class="form-label" for="published-description-<?= (int) $row['id'] ?>">Description</label><textarea class="form-control" id="published-description-<?= (int) $row['id'] ?>" name="description" maxlength="10000" required><?= esc((string) $row['description']) ?></textarea></div>
             <div class="col-12"><button class="btn btn-primary" name="action" value="edit_published">Submit changes for review</button></div>
+          </form>
+        </details>
+      <?php endif; ?>
+      <?php if (in_array($row['status'], ['pending', 'published'], true)): ?>
+        <details class="mt-3">
+          <summary>Replace all photos</summary>
+          <p class="mt-2">Choose one to five JPEG, PNG, or WebP photos, up to 5 MB each. The existing photos will be replaced.</p>
+          <?php if ($row['status'] === 'published'): ?><p>Replacing photos hides this listing until an agent approves it again.</p><?php endif; ?>
+          <form method="post" enctype="multipart/form-data">
+            <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
+            <input type="hidden" name="csrf_token" value="<?= esc($_SESSION['csrf_token']) ?>">
+            <input type="hidden" name="action" value="replace_images">
+            <input type="hidden" name="expected_status" value="<?= esc((string) $row['status']) ?>">
+            <label class="form-label" for="images-<?= (int) $row['id'] ?>">New photos</label>
+            <input class="form-control mb-3" id="images-<?= (int) $row['id'] ?>" type="file" name="images[]" accept="image/jpeg,image/png,image/webp" multiple required>
+            <button class="btn btn-primary" type="submit">Replace photos</button>
           </form>
         </details>
       <?php endif; ?>
