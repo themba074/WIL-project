@@ -62,7 +62,10 @@ if (empty($_SESSION['csrf_token'])) {
         <h1>Account Administration</h1>
         <p class="mb-0">Signed in as <?= escapeAdminHtml((string) ($_SESSION['user']['username'] ?? 'administrator')) ?>. Manage listing review access.</p>
       </div>
-      <a class="btn btn-outline-primary" href="agent-directory.php">Manage agent profiles</a>
+      <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-outline-primary" href="agent-directory.php">Manage agent profiles</a>
+        <a class="btn btn-outline-primary" href="enquiries.php">View enquiries</a>
+      </div>
     </div>
     <?php if ($feedback !== null): ?>
       <div class="alert alert-<?= escapeAdminHtml($feedback[0]) ?>" role="status"><?= escapeAdminHtml($feedback[1]) ?></div>

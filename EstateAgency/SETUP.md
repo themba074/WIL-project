@@ -118,7 +118,7 @@ Confirm that exactly one account was updated. Public registration never assigns 
 - Account favorites are stored for database-backed listings. Guest favorites remain in browser storage; legacy static property pages are not synced because they do not have database listing IDs.
 - After sign-in, the favorites page merges available guest database listings into the account. Static listing favorites remain on the device.
 - Submitters can view their listings, update a pending description, or withdraw a pending submission at `/my-listings.php`.
-- Published listing enquiries are saved with their property in `contact_messages`. Administrators can publish agent profiles at `/agent-directory.php`.
+- Published listing enquiries are saved with their property in `contact_messages`. Administrators can read recent enquiries at `/enquiries.php` and publish agent profiles at `/agent-directory.php`. The inbox is limited to administrators and displays 50 messages per page.
 - Editing/deleting published listings is not part of the current implementation.
 - The ten original static property detail pages remain hand-authored. Their catalogue cards are marked as houses for filtering; they are not managed through the database.
 - Original static listings and agent cards remain separate from the database catalogue and agent directory. Catalogue filters apply to loaded cards; community listings load 24 at a time.

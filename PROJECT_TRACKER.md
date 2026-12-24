@@ -47,7 +47,7 @@ Statuses: **Baseline** = exists in some form; **Proposed** = candidate work not 
 | Responsive and accessible UI improvements | Implemented; source review completed | Core form labels, catalogue image descriptions, live feedback, keyboard focus, reduced-motion behavior, and small-screen form spacing have been improved. |
 | Account-synced favorites | Browser verified | Database-backed favorites sync to accounts; static listings remain local. |
 | Listing owner management | HTTP verified | Submitters can update descriptions and withdraw pending listings. |
-| Property enquiry workflow | HTTP verified | Published listing enquiries are stored against the listing. Email delivery remains unconfigured. |
+| Property enquiry workflow | HTTP verified | Published listing enquiries are stored against the listing and available in the administrator inbox. Email delivery remains unconfigured. |
 | Catalogue data quality and pagination | Partially implemented | Community listings load in pages; legacy cards remain static and separate. |
 | Agent profile management | HTTP verified | Admins can publish account-linked profiles; original static cards remain. |
 | Deployment readiness and operations | Proposed | Local Docker setup is documented; production deployment, backups, monitoring, and mail delivery are not configured. |
@@ -187,6 +187,7 @@ Affected: `EstateAgency/properties.html`, `EstateAgency/listproperty.html`, `Est
 
 ## Progress notes
 
+- 2026-12-23: Added a paginated administrator-only enquiry inbox for database-stored contact messages. Local HTTP checks verified administrator access, buyer rejection, and escaping of message content; temporary test records were removed. Email delivery remains unconfigured.
 - 2026-12-23: Fixed stale agent sessions retaining review and private-image access after demotion. Verified queue access and rejection of a review after demotion using a temporary account and listing, then removed them. Added client-side image count feedback and configured PHP to pass a sixth file to the server for rejection. Rebuilt the local web image from the previously built project image and verified `max_file_uploads` is 6. Static catalogue consolidation and production hosting, backups, monitoring, and email delivery remain outstanding.
 - 2026-12-20: Repository cloned and initial structure inspected.
 - 2026-12-20: Added agent directives and this project tracker; application implementation had not yet started at that point.
