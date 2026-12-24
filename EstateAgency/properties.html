@@ -501,13 +501,13 @@
     });
 
     function applyPropertyFilters() {
-      const location = document.getElementById('location').value.trim().toLowerCase();
-      const minValue = document.getElementById('min-price').value;
-      const maxValue = document.getElementById('max-price').value;
+      const location = activeFilters.location.toLowerCase();
+      const minValue = activeFilters.min_price;
+      const maxValue = activeFilters.max_price;
       const minPrice = minValue === '' ? null : Number(minValue);
       const maxPrice = maxValue === '' ? null : Number(maxValue);
-      const propertyType = document.getElementById('property-type').value;
-      const listingType = document.getElementById('listing-status').value;
+      const propertyType = activeFilters.type;
+      const listingType = activeFilters.listing_type;
 
       document.querySelectorAll('#real-estate .card, #community-property-list .card').forEach(card => {
         const searchableLocation = [
@@ -524,20 +524,34 @@
       });
     }
 
-    document.getElementById('search-button').addEventListener('click', applyPropertyFilters);
-
     const communityList = document.getElementById('community-property-list');
     const communityMessage = document.getElementById('community-listings-message');
     const more = document.querySelector('#more-listings');
+    let listingRequest = null;
+    let activeFilters = {};
+    function currentFilters() {
+      return {
+        location: document.getElementById('location').value.trim(),
+        min_price: document.getElementById('min-price').value,
+        max_price: document.getElementById('max-price').value,
+        type: document.getElementById('property-type').value,
+        listing_type: document.getElementById('listing-status').value
+      };
+    }
+    activeFilters = currentFilters();
     function loadListings() {
+    if (listingRequest) listingRequest.abort();
+    const controller = new AbortController();
+    listingRequest = controller;
     more.disabled = true;
-    fetch('forms/published-properties.php?offset=' + communityList.children.length)
+    const params = new URLSearchParams({...activeFilters, offset: String(communityList.children.length)});
+    fetch('forms/published-properties.php?' + params, {signal: controller.signal})
       .then(response => response.ok ? response.json() : Promise.reject())
       .then(properties => {
         if (!Array.isArray(properties)) throw new Error('Unexpected listing response');
         more.hidden = properties.length < 24;
         if (properties.length === 0 && !communityList.children.length) {
-          communityMessage.textContent = 'There are no approved community listings yet.';
+          communityMessage.textContent = 'No community listings match these filters.';
           return;
         }
 
@@ -597,13 +611,34 @@
         });
         applyPropertyFilters();
       })
-      .catch(() => {
+      .catch(error => {
+        if (error.name === 'AbortError') return;
         communityMessage.hidden = false;
         more.hidden = false;
         communityMessage.textContent = 'Published listings are temporarily unavailable.';
-      }).finally(() => { more.disabled = false; });
+      }).finally(() => {
+        if (listingRequest === controller) {
+          listingRequest = null;
+          more.disabled = false;
+        }
+      });
     }
     more.onclick = loadListings;
+    document.getElementById('search-button').addEventListener('click', () => {
+      const min = document.getElementById('min-price').value;
+      const max = document.getElementById('max-price').value;
+      if ((min !== '' && Number(min) < 0) || (max !== '' && Number(max) < 0) || (min !== '' && max !== '' && Number(min) > Number(max))) {
+        communityMessage.hidden = false;
+        communityMessage.textContent = 'Enter non-negative prices with a minimum no greater than the maximum.';
+        return;
+      }
+      activeFilters = currentFilters();
+      applyPropertyFilters();
+      communityList.replaceChildren();
+      communityMessage.hidden = false;
+      communityMessage.textContent = 'Loading listings…';
+      loadListings();
+    });
     loadListings();
   </script>
     

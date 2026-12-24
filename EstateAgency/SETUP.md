@@ -121,7 +121,7 @@ Confirm that exactly one account was updated. Public registration never assigns 
 - Published listing enquiries are saved with their property in `contact_messages`. Administrators can read recent enquiries at `/enquiries.php` and publish agent profiles at `/agent-directory.php`. The inbox is limited to administrators and displays 50 messages per page.
 - Editing/deleting published listings is not part of the current implementation.
 - The ten original static property detail pages remain hand-authored. Their catalogue cards are marked as houses for filtering; they are not managed through the database.
-- Original static listings and agent cards remain separate from the database catalogue and agent directory. Catalogue filters apply to loaded cards; community listings load 24 at a time.
+- Original static listings and agent cards remain separate from the database catalogue and agent directory. Community listing filters are applied in MySQL before pagination; static cards are filtered in the browser. Community listings load 24 at a time.
 
 ## Troubleshooting
 
@@ -147,5 +147,7 @@ This creates `database.sql` and `uploads.tar`. The files contain private account
 On 2026-12-23, a local rehearsal restored the database dump into a separate temporary database and extracted an upload archive containing a temporary marker into a separate directory. The restored database contained seven tables, and the extracted archive matched its source. The temporary resources were removed. Repeat this rehearsal for actual backups and verify representative records and images; scheduling and off-machine storage are still required.
 
 The ten legacy listings are hand-authored content and are not owned by database accounts. Before migrating them, confirm which account should own them and verify the listing information and rights to their images. The existing static agent cards likewise need to be matched to actual agent accounts before replacing them with account-managed profiles.
+
+The third legacy catalogue card names 312 Venice Blvd, while its detail page gives 312 Beveryly Hills as the location. Resolve this discrepancy before importing that listing. Keep the static listings available until their database replacements have been reviewed and published.
 
 The mobile navigation control is keyboard operable and exposes its expanded state. The catalogue was checked at a 390 × 844 viewport; additional devices and assistive technologies have not yet been checked.

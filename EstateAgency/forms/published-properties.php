@@ -16,14 +16,44 @@ try {
     $connection = databaseConnection();
     $offset = filter_var($_GET['offset'] ?? 0, FILTER_VALIDATE_INT, ['options'=>['min_range'=>0]]);
     if ($offset === false) { http_response_code(400); exit; }
+    $location = trim((string) ($_GET['location'] ?? ''));
+    $type = (string) ($_GET['type'] ?? '');
+    $listingType = (string) ($_GET['listing_type'] ?? '');
+    $minPrice = $_GET['min_price'] ?? '';
+    $maxPrice = $_GET['max_price'] ?? '';
+    if (strlen($location) > 255
+        || ($type !== '' && !in_array($type, ['house', 'apartment', 'condo', 'land'], true))
+        || ($listingType !== '' && !in_array($listingType, ['sale', 'rent'], true))
+        || ($minPrice !== '' && (!is_numeric($minPrice) || (float) $minPrice < 0))
+        || ($maxPrice !== '' && (!is_numeric($maxPrice) || (float) $maxPrice < 0))
+        || ($minPrice !== '' && $maxPrice !== '' && (float) $minPrice > (float) $maxPrice)) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Invalid search filters.']);
+        exit;
+    }
+    $where = ["status = 'published'"];
+    $params = [];
+    if ($location !== '') {
+        $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $location);
+        $where[] = "(location LIKE ? ESCAPE '!' OR title LIKE ? ESCAPE '!')";
+        $params[] = '%' . $escaped . '%';
+        $params[] = '%' . $escaped . '%';
+    }
+    if ($type !== '') { $where[] = 'type = ?'; $params[] = $type; }
+    if ($listingType !== '') { $where[] = 'listing_type = ?'; $params[] = $listingType; }
+    if ($minPrice !== '') { $where[] = 'price >= ?'; $params[] = $minPrice; }
+    if ($maxPrice !== '') { $where[] = 'price <= ?'; $params[] = $maxPrice; }
     $statement = $connection->prepare(
         "SELECT id, title, location, price, listing_type, type, description
          FROM properties
-         WHERE status = 'published'
+         WHERE " . implode(' AND ', $where) . "
          ORDER BY created_at DESC, id DESC
          LIMIT 24 OFFSET ?"
     );
-    $statement->bindValue(1, $offset, PDO::PARAM_INT);
+    foreach ($params as $index => $value) {
+        $statement->bindValue($index + 1, $value);
+    }
+    $statement->bindValue(count($params) + 1, $offset, PDO::PARAM_INT);
     $statement->execute();
     $properties = $statement->fetchAll();
     if ($properties !== []) {
