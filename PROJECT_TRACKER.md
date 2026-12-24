@@ -132,7 +132,17 @@ The audit below surfaced additional candidate work. Prioritize and approve each 
 1. **Agent account mapping.** Match the existing team cards to actual agent accounts and review their public information before replacing those cards with account-linked profiles. The local database currently has no agent accounts or profiles.
 2. **Production readiness.** Select hosting and an email provider, set up HTTPS and secrets, schedule protected off-machine backups, and connect monitoring to the health endpoint.
 3. **Further accessibility and device review.** Check additional screen sizes, keyboard paths, and assistive technologies.
-4. **Review feedback.** Give owners an explanation when an agent rejects a listing so they can revise it before resubmitting.
+4. **Review notifications.** Let owners see when an agent approves or rejects one of their listings without checking every listing's history.
+
+### Proposed next slice — in-app review notifications
+
+Create a notification for the listing owner when an agent approves or rejects a listing. Save it in the same database transaction as the review decision and history entry, so the three records stay consistent. Show each signed-in user only their own notifications, with the listing title, decision, and time. Provide a CSRF-protected action to mark an individual notification as read.
+
+Add a notification table and migration, an owner-only notifications page linked from My Listings, and setup documentation. Keep notifications in the app; email delivery, notifications for other events, bulk actions, and notification preferences remain separate work. Existing review decisions will not be backfilled.
+
+Affected areas: `EstateAgency/database/schema.sql`, a new migration, `EstateAgency/forms/review-property.php`, the notifications page and handler, `EstateAgency/my-listings.php`, and `EstateAgency/SETUP.md`.
+
+**Status: Proposed; awaiting explicit approval.**
 
 ### Proposed next slice — rejection reasons
 
