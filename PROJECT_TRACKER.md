@@ -133,6 +133,16 @@ The audit below surfaced additional candidate work. Prioritize and approve each 
 3. **Further accessibility and device review.** Check additional screen sizes, keyboard paths, and assistive technologies.
 4. **Published listing management follow-up.** Consider image replacement, richer review history, and whether owners should manage other listing statuses.
 
+### Proposed next slice — resubmit rejected listings
+
+Allow an owner to edit the title, location, price, sale/rent selection, property type, and description of a rejected listing in My Listings and submit it for another review. Validate with the existing shared listing rules, require the owner session and CSRF token, and use a status-checked atomic update so a stale form cannot overwrite a listing that has changed.
+
+On successful resubmission, set the listing to `pending`, clear the current reviewer fields, and keep its existing images, favorites, and review history. The listing stays out of public views until an agent approves it. Show the owner a clear confirmation or a failure message. Existing review history remains visible; this slice does not add rejection reasons, notifications, image replacement for rejected listings, or resubmission of withdrawn listings.
+
+Affected areas: `EstateAgency/my-listings.php`, the shared listing validation, and `EstateAgency/SETUP.md`. No schema migration is expected.
+
+**Status: Proposed; awaiting explicit approval.**
+
 ### Proposed next slice — listing review history
 
 Record each future agent approval or rejection in a dedicated review-history table, including the listing, decision, reviewer, and timestamp. Write the history entry in the same transaction as the listing status change so either both succeed or neither does. Keep the existing current reviewer fields for compatibility.
