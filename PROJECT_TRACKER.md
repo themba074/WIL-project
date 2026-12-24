@@ -131,7 +131,17 @@ The audit below surfaced additional candidate work. Prioritize and approve each 
 1. **Agent account mapping.** Match the existing team cards to actual agent accounts and review their public information before replacing those cards with account-linked profiles. The local database currently has no agent accounts or profiles.
 2. **Production readiness.** Select hosting and an email provider, set up HTTPS and secrets, schedule protected off-machine backups, and connect monitoring to the health endpoint.
 3. **Further accessibility and device review.** Check additional screen sizes, keyboard paths, and assistive technologies.
-4. **Published listing management follow-up.** Consider image replacement, richer review history, and whether owners should manage other listing statuses.
+4. **Review feedback.** Give owners an explanation when an agent rejects a listing so they can revise it before resubmitting.
+
+### Proposed next slice — rejection reasons
+
+Require an agent to enter a short reason when rejecting a pending listing. Save that reason with the existing review-history entry in the same transaction as the status change. Display it as escaped text to the listing owner in My Listings and to agents in the review queue, alongside the decision, reviewer, and date. Approval decisions need no reason.
+
+Add a nullable reason column through a schema migration so older review records remain valid. Validate the reason on the server and explain any missing or oversized reason in the agent interface. Existing CSRF, role, and pending-status checks remain in force. This slice does not send notifications or add private agent-only notes; rejection reasons are visible to the listing owner.
+
+Affected areas: `EstateAgency/agent_dashboard.php`, `EstateAgency/forms/review-property.php`, `EstateAgency/includes/review-history.php`, `EstateAgency/my-listings.php`, the database schema and migration, and `EstateAgency/SETUP.md`.
+
+**Status: Proposed; awaiting explicit approval.**
 
 ### Proposed next slice — resubmit rejected listings
 
