@@ -94,6 +94,13 @@ docker compose --env-file docker/.env cp EstateAgency/database/migrations/008_pr
 docker compose --env-file docker/.env exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" realhome_db < /tmp/008_property_reviews.sql'
 ```
 
+For a database that already has migration 008, apply migration 009 once:
+
+```powershell
+docker compose --env-file docker/.env cp EstateAgency/database/migrations/009_review_reasons.sql db:/tmp/009_review_reasons.sql
+docker compose --env-file docker/.env exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" realhome_db < /tmp/009_review_reasons.sql'
+```
+
 ### Bootstrap the first administrator
 
 Administrator access is never available through public registration. Register the trusted account through **Register/Login**, then use the local database administrator prompt shown above and promote that exact username once:
@@ -136,6 +143,7 @@ Confirm that exactly one account was updated. Public registration never assigns 
 - Logged-in users can submit property details and choose sale or rent. New submissions are saved with `pending` status.
 - Trusted administrators manage agent access from `/admin_dashboard.php`. Trusted agents can approve or reject pending listings from `/agent_dashboard.php`. Approved listings appear in the **Recently Listed** catalogue and open a dynamic detail page.
 - Agent approvals and rejections after migration 008 are recorded with the reviewer and time. Agents can see history for listings in the review queue, and owners can see history for their own listings in My Listings. Earlier decisions are not backfilled.
+- Agents must provide a reason of 1–1000 characters when rejecting a listing. The reason is visible to its owner and review agents in the review history. Older reviews can have no reason, and approvals do not record one.
 - The review-history workflow was checked locally over HTTP, including ownership boundaries, duplicate decisions, and rollback after a forced history insert failure. The check used an isolated database; browser interaction was not part of it.
 - A submission can include up to five validated JPEG, PNG, or WebP images (5 MB each). Images are stored outside the web root, previewed by agents during review, and served to the public only after publication.
 - Rebuild the web image after changing PHP upload settings. PHP allows six files through to the application so that submissions containing more than five can be rejected instead of silently truncated.

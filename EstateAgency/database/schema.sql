@@ -62,6 +62,7 @@ CREATE TABLE IF NOT EXISTS property_reviews (
   property_id INT UNSIGNED NOT NULL,
   reviewer_id INT UNSIGNED NOT NULL,
   decision ENUM('approved', 'rejected') NOT NULL,
+  reason TEXT NULL,
   reviewed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_property_reviews_property (property_id, reviewed_at, id),

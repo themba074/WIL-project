@@ -33,6 +33,7 @@ $statusMessages = [
     'updated' => ['success', 'The property review was saved.'],
     'not-pending' => ['warning', 'That listing is no longer waiting for review.'],
     'invalid' => ['danger', 'The review request was not valid.'],
+    'invalid-reason' => ['danger', 'Enter a rejection reason of 1 to 1000 characters.'],
     'expired' => ['warning', 'Your session expired. Reload the page and try again.'],
     'unavailable' => ['danger', 'The review could not be saved. Please try again later.'],
 ];
@@ -137,17 +138,26 @@ try {
                   <?php if ($reviews === []): ?><p>No recorded reviews.</p><?php else: ?>
                     <ul>
                       <?php foreach ($reviews as $review): ?>
-                        <li><?= escapeHtml(ucfirst((string) $review['decision'])) ?> by <?= escapeHtml((string) $review['reviewer']) ?> on <?= escapeHtml((string) $review['reviewed_at']) ?></li>
+                        <li>
+                          <?= escapeHtml(ucfirst((string) $review['decision'])) ?> by <?= escapeHtml((string) $review['reviewer']) ?> on <?= escapeHtml((string) $review['reviewed_at']) ?>
+                          <?php if ($review['reason'] !== null && $review['reason'] !== ''): ?>
+                            <p>Reason: <?= nl2br(escapeHtml((string) $review['reason'])) ?></p>
+                          <?php endif; ?>
+                        </li>
                       <?php endforeach; ?>
                     </ul>
                   <?php endif; ?>
                 </details>
                 <p class="small text-muted">Submitted by <?= escapeHtml((string) $property['submitter']) ?> on <?= escapeHtml((string) $property['created_at']) ?></p>
-                <form action="forms/review-property.php" method="post" class="d-flex gap-2">
+                <form action="forms/review-property.php" method="post">
                   <input type="hidden" name="csrf_token" value="<?= escapeHtml((string) $_SESSION['csrf_token']) ?>">
                   <input type="hidden" name="property_id" value="<?= (int) $property['id'] ?>">
-                  <button class="btn btn-primary" type="submit" name="decision" value="approve">Approve and publish</button>
-                  <button class="btn btn-outline-danger" type="submit" name="decision" value="reject">Reject</button>
+                  <label class="form-label" for="reason-<?= (int) $property['id'] ?>">Rejection reason (required when rejecting, visible to the owner)</label>
+                  <textarea class="form-control mb-3" id="reason-<?= (int) $property['id'] ?>" name="reason" maxlength="1000" rows="3"></textarea>
+                  <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-primary" type="submit" name="decision" value="approve">Approve and publish</button>
+                    <button class="btn btn-outline-danger" type="submit" name="decision" value="reject">Reject</button>
+                  </div>
                 </form>
               </div>
             </article>

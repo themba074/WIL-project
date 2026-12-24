@@ -8,7 +8,7 @@ function reviewHistoryForListings(PDO $db, array $properties): array
     $ids = array_map(static fn (array $property): int => (int) $property['id'], $properties);
     $placeholders = implode(',', array_fill(0, count($ids), '?'));
     $statement = $db->prepare(
-        "SELECT r.property_id, r.decision, r.reviewed_at, u.username AS reviewer
+        "SELECT r.property_id, r.decision, r.reason, r.reviewed_at, u.username AS reviewer
          FROM property_reviews r INNER JOIN users u ON u.id = r.reviewer_id
          WHERE r.property_id IN ($placeholders)
          ORDER BY r.reviewed_at DESC, r.id DESC"

@@ -27,10 +27,22 @@ if (!isValidCsrfToken($_POST['csrf_token'] ?? null)) {
 }
 
 $propertyId = filter_var($_POST['property_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-$decision = (string) ($_POST['decision'] ?? '');
+$decision = $_POST['decision'] ?? '';
+if (!is_string($decision)) redirectToReview('invalid');
 $newStatus = ['approve' => 'published', 'reject' => 'rejected'][$decision] ?? null;
 if ($propertyId === false || $propertyId === null || $newStatus === null) {
     redirectToReview('invalid');
+}
+$reason = null;
+if ($decision === 'reject') {
+    $submittedReason = $_POST['reason'] ?? null;
+    if (!is_string($submittedReason)) redirectToReview('invalid-reason');
+    $reason = trim($submittedReason);
+    if (strlen($reason) > 4000) redirectToReview('invalid-reason');
+    $characters = preg_match_all('/./us', $reason);
+    if ($characters === false || $characters < 1 || $characters > 1000) {
+        redirectToReview('invalid-reason');
+    }
 }
 
 try {
@@ -53,10 +65,10 @@ try {
         redirectToReview('not-pending');
     }
     $history = $db->prepare(
-        'INSERT INTO property_reviews (property_id, reviewer_id, decision, reviewed_at)
-         SELECT id, reviewed_by, :decision, reviewed_at FROM properties WHERE id = :id'
+        'INSERT INTO property_reviews (property_id, reviewer_id, decision, reason, reviewed_at)
+         SELECT id, reviewed_by, :decision, :reason, reviewed_at FROM properties WHERE id = :id'
     );
-    $history->execute(['decision' => $decision === 'approve' ? 'approved' : 'rejected', 'id' => $propertyId]);
+    $history->execute(['decision' => $decision === 'approve' ? 'approved' : 'rejected', 'reason' => $reason, 'id' => $propertyId]);
     $db->commit();
     redirectToReview('updated');
 } catch (PDOException $exception) {

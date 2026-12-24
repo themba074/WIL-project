@@ -174,7 +174,12 @@ $feedback = $messages[(string) ($_GET['status'] ?? '')] ?? null;
         <?php if ($reviews === []): ?><p>No recorded reviews.</p><?php else: ?>
           <ul>
             <?php foreach ($reviews as $review): ?>
-              <li><?= esc(ucfirst((string) $review['decision'])) ?> by <?= esc((string) $review['reviewer']) ?> on <?= esc((string) $review['reviewed_at']) ?></li>
+              <li>
+                <?= esc(ucfirst((string) $review['decision'])) ?> by <?= esc((string) $review['reviewer']) ?> on <?= esc((string) $review['reviewed_at']) ?>
+                <?php if ($review['reason'] !== null && $review['reason'] !== ''): ?>
+                  <p>Reason: <?= nl2br(esc((string) $review['reason'])) ?></p>
+                <?php endif; ?>
+              </li>
             <?php endforeach; ?>
           </ul>
         <?php endif; ?>
