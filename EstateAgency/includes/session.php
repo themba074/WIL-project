@@ -1,15 +1,24 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/database.php';
+
 function startRealHomeSession(): void
 {
     if (session_status() === PHP_SESSION_ACTIVE) {
         return;
     }
 
+    loadLocalEnvironment();
+    $secureSetting = getenv('REALHOME_SESSION_SECURE');
+    if ($secureSetting !== false && !in_array($secureSetting, ['', '0', '1'], true)) {
+        throw new RuntimeException('REALHOME_SESSION_SECURE must be 0 or 1.');
+    }
+    $secureCookie = $secureSetting === '1' || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+
     session_set_cookie_params([
         'httponly' => true,
-        'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+        'secure' => $secureCookie,
         'samesite' => 'Lax',
     ]);
     session_start();

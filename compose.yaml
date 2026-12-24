@@ -15,6 +15,7 @@ services:
       REALHOME_DB_USER: realhome
       REALHOME_DB_PASSWORD: ${REALHOME_DB_PASSWORD:?Set REALHOME_DB_PASSWORD in docker/.env}
       REALHOME_UPLOAD_DIR: /var/www/uploads
+      REALHOME_SESSION_SECURE: ${REALHOME_SESSION_SECURE:-0}
     depends_on:
       db:
         condition: service_healthy
