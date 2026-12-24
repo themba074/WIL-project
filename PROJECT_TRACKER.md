@@ -127,7 +127,7 @@ The audit below surfaced additional candidate work. Prioritize and approve each 
 
 ### Roadmap candidates
 
-1. **Agent account mapping.** Match the existing team cards to actual agent accounts and review their public information before replacing those cards with account-linked profiles.
+1. **Agent account mapping.** Match the existing team cards to actual agent accounts and review their public information before replacing those cards with account-linked profiles. The local database currently has no agent accounts or profiles.
 2. **Production readiness.** Select hosting and an email provider, set up HTTPS and secrets, schedule protected off-machine backups, and connect monitoring to the health endpoint.
 3. **Further accessibility and device review.** Check additional screen sizes, keyboard paths, and assistive technologies.
 4. **Published listing management.** Decide whether owners can edit published listings and whether edits need re-review, then scope the workflow.
@@ -182,6 +182,7 @@ Affected: `EstateAgency/properties.html`, `EstateAgency/listproperty.html`, `Est
 
 ## Progress notes
 
+- 2026-12-23: Checked the sign-in and registration form at 320 × 640 and the contact and property submission forms at 768 × 1024 using the browser accessibility tree. Made sign-in labels visible, kept the form within the narrow viewport, and separated the registration toggle styling from the submit button. Confirmed the registration toggle exposes the email field and labels. This focused review does not replace testing with assistive technologies or physical devices.
 - 2026-12-23: Connected the Agents page to account-linked public profiles with loading, empty, and error states. Profiles are restricted to accounts currently holding the agent role; existing team cards remain separate pending account mapping. PHP syntax was checked; the new page integration has not been exercised in a browser.
 - 2026-12-23: User chose the administrator as legacy owner and confirmed listing 3's address as 312 Venice Blvd. Added migration 007, an administrator-owned CLI importer, duplicate suppression, legacy link redirects, and account favorite conversion. Applied migration 007 locally. An isolated import rehearsal created 10 listings and 67 image records with the confirmed address; temporary resources were removed. Listing 9's placeholder detail title is replaced with its existing catalogue address during import.
 - 2026-12-23: At the user's request, created the local `realhome_admin` account and imported all 10 legacy listings and 67 images. Verified administrator login, ownership, readable image files, the listing 3 address, public mapping, filtered search, detail page, and a public image response. The generated credentials are stored in the ignored local file `docker/admin-credentials.local`; they are not part of Git. The address placeholder `realhome-admin@localhost.invalid` is local-only and cannot receive email.

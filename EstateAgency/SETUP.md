@@ -168,4 +168,4 @@ The ten legacy listings are hand-authored content. In the current local developm
 
 The third legacy catalogue card names 312 Venice Blvd, while its detail page gives 312 Beveryly Hills as the location. Resolve this discrepancy before importing that listing. Keep the static listings available until their database replacements have been reviewed and published.
 
-The mobile navigation control is keyboard operable and exposes its expanded state. The catalogue was checked at a 390 × 844 viewport; additional devices and assistive technologies have not yet been checked.
+The mobile navigation control is keyboard operable and exposes its expanded state. The catalogue was checked at a 390 × 844 viewport, sign-in at 320 × 640, and contact and listing forms at 768 × 1024. Physical devices and assistive technologies have not yet been checked.
