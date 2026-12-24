@@ -132,6 +132,16 @@ The audit below surfaced additional candidate work. Prioritize and approve each 
 3. **Further accessibility and device review.** Check additional screen sizes, keyboard paths, and assistive technologies.
 4. **Published listing management follow-up.** Consider image replacement, richer review history, and whether owners should manage other listing statuses.
 
+### Proposed next slice — listing review history
+
+Record each future agent approval or rejection in a dedicated review-history table, including the listing, decision, reviewer, and timestamp. Write the history entry in the same transaction as the listing status change so either both succeed or neither does. Keep the existing current reviewer fields for compatibility.
+
+Show the history to authorized agents in the review queue and to the listing owner in My Listings. Keep history read-only. Add a schema migration and document the upgrade. Earlier decisions cannot be reconstructed reliably from the current fields, so history begins with decisions made after the migration.
+
+Affected areas: `EstateAgency/database/schema.sql`, a new migration, `EstateAgency/forms/review-property.php`, `EstateAgency/agent_dashboard.php`, `EstateAgency/my-listings.php`, and `EstateAgency/SETUP.md`. Review notes, owner notifications, and account management are separate work.
+
+**Status: Proposed; awaiting explicit approval.**
+
 ### Proposed next slice — replace listing images
 
 Allow an owner to replace all photos on one pending or published listing from My Listings. Reuse the existing JPEG, PNG, and WebP validation and the five-file, 5 MB-per-file limits. Keep the current photos when the replacement upload is invalid or the database update fails. A successful replacement on a published listing returns it to pending review, clears the previous review details, and hides it until an agent approves it again. Favorites and listing details remain associated with the same listing.
