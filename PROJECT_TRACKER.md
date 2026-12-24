@@ -140,7 +140,7 @@ The handler would require a current owner session and CSRF token, check the list
 
 Affected areas: `EstateAgency/my-listings.php`, `EstateAgency/includes/property-images.php`, the property image metadata, and `EstateAgency/SETUP.md`. Individual photo ordering, partial deletion, remote URLs, and replacing photos on rejected or withdrawn listings are outside this slice.
 
-**Status: Approved and implemented; end-to-end verification pending.**
+**Status: Implemented and verified locally through multipart HTTP checks.**
 
 ### Proposed next slice — editing published listings
 
@@ -202,7 +202,8 @@ Affected: `EstateAgency/properties.html`, `EstateAgency/listproperty.html`, `Est
 
 ## Progress notes
 
-- 2026-12-23: User approved replacing all listing photos. Added owner-only replacement for pending and published listings, transactional metadata changes, re-review for published listings, and logging for failed cleanup. Existing details and favorites are preserved. PHP syntax checked; multipart uploads and rollback behavior have not yet been verified end to end.
+- 2026-12-23: User approved replacing all listing photos. Added owner-only replacement for pending and published listings, transactional metadata changes, re-review for published listings, and logging for failed cleanup. Existing details and favorites are preserved.
+- 2026-12-23: Verified photo replacement through real multipart HTTP requests against an isolated temporary database and upload directory. Checks passed for pending and published replacement; non-owner, invalid CSRF, missing/invalid/oversized/excess files, and stale-status rejection; old-file removal after success; rollback and new-file cleanup after a forced database insert failure; pending image access; retained favorites; and agent re-approval. Temporary resources were removed. This check did not simulate filesystem cleanup failure, a lost database connection during commit, or browser interaction.
 - 2026-12-23: Replaced the Properties submenu icon with a separately named button that exposes its expanded state. Verified opening the submenu using the keyboard at desktop width and at 390 × 844 in the local browser. Updated shared asset URLs so browsers pick up the revised navigation. The local database still has no agent accounts to map to the static team cards; physical-device and assistive-technology review remains outstanding.
 - 2026-12-23: User approved published listing editing with re-review. Owners can update the six listing fields; the atomic update enforces ownership and published status, sets pending, and clears prior reviewer metadata. Existing photos and favorites remain linked. New submissions and published edits use the same server-side validation. Original legacy source pages and images were moved outside the web root, public catalogue static cards were removed, and home page featured listings now load only published database records so older content cannot bypass review.
 - 2026-12-23: Verified the published edit and re-approval workflow through local HTTP with temporary accounts, a published listing, a favorite, and an image. Confirmed non-owner, invalid CSRF, and invalid price rejection; pending status and cleared reviewer fields; public detail, image, and catalogue visibility; agent approval and reviewer fields; and retained image and favorite. Temporary records and the image were removed. A separate browser interaction and the legacy link UI were not exercised in this check.
