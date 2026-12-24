@@ -18,6 +18,7 @@ $_SESSION['csrf_token'] ??= bin2hex(random_bytes(32));
 $messages = [
     'saved' => ['success', 'Your pending listing was updated.'],
     'submitted' => ['success', 'Your changes were submitted for review. The listing is hidden until approved.'],
+    'resubmitted' => ['success', 'Your rejected listing was resubmitted for review. It remains hidden until approved.'],
     'withdrawn' => ['success', 'Your pending listing was withdrawn.'],
     'invalid' => ['danger', 'Please check all fields and try again.'],
     'unavailable' => ['warning', 'The listing could not be changed. It may no longer be in the expected status.'],
@@ -116,17 +117,18 @@ try {
             }
             listingRedirect('saved');
         }
-        if ($action === 'edit_published') {
+        if (in_array($action, ['edit_published', 'resubmit_rejected'], true)) {
             $details = validatedListingDetails($_POST);
             if ($details === null) listingRedirect('invalid');
+            $expectedStatus = $action === 'edit_published' ? 'published' : 'rejected';
             $update = $db->prepare(
                 "UPDATE properties SET title=:title, location=:location, price=:price,
                     listing_type=:listing_type, type=:type, description=:description,
                     status='pending', reviewed_by=NULL, reviewed_at=NULL
-                 WHERE id=:id AND submitted_by=:owner AND status='published'"
+                 WHERE id=:id AND submitted_by=:owner AND status=:expected_status"
             );
-            $update->execute($details + ['id' => $propertyId, 'owner' => $userId]);
-            listingRedirect($update->rowCount() === 1 ? 'submitted' : 'unavailable');
+            $update->execute($details + ['id' => $propertyId, 'owner' => $userId, 'expected_status' => $expectedStatus]);
+            listingRedirect($update->rowCount() === 1 ? ($expectedStatus === 'rejected' ? 'resubmitted' : 'submitted') : 'unavailable');
         }
         listingRedirect('invalid');
     }
@@ -186,10 +188,10 @@ $feedback = $messages[(string) ($_GET['status'] ?? '')] ?? null;
           <button class="btn btn-primary" name="action" value="edit_pending">Save description</button>
           <button class="btn btn-outline-secondary" name="action" value="withdraw" formnovalidate>Withdraw submission</button>
         </form>
-      <?php elseif ($row['status'] === 'published'): ?>
+      <?php elseif (in_array($row['status'], ['published', 'rejected'], true)): ?>
         <details>
-          <summary>Edit published listing</summary>
-          <p class="mt-2">Saving changes removes this listing from public view until an agent approves it again. Its images and favorites remain saved.</p>
+          <summary><?= $row['status'] === 'rejected' ? 'Edit and resubmit rejected listing' : 'Edit published listing' ?></summary>
+          <p class="mt-2"><?= $row['status'] === 'rejected' ? 'Resubmitting sends this listing back for agent review. It remains hidden until approved.' : 'Saving changes removes this listing from public view until an agent approves it again.' ?> Its images and favorites remain saved.</p>
           <form method="post" class="row g-3">
             <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
             <input type="hidden" name="csrf_token" value="<?= esc($_SESSION['csrf_token']) ?>">
@@ -199,7 +201,7 @@ $feedback = $messages[(string) ($_GET['status'] ?? '')] ?? null;
             <div class="col-md-4"><label class="form-label" for="type-<?= (int) $row['id'] ?>">Property type</label><select class="form-select" id="type-<?= (int) $row['id'] ?>" name="type" required><?php foreach (['house', 'apartment', 'condo', 'land'] as $type): ?><option value="<?= esc($type) ?>" <?= $row['type'] === $type ? 'selected' : '' ?>><?= esc(ucfirst($type)) ?></option><?php endforeach; ?></select></div>
             <div class="col-md-4"><label class="form-label" for="listing-type-<?= (int) $row['id'] ?>">Listing type</label><select class="form-select" id="listing-type-<?= (int) $row['id'] ?>" name="listing_type" required><?php foreach (['sale' => 'For sale', 'rent' => 'For rent'] as $value => $label): ?><option value="<?= esc($value) ?>" <?= $row['listing_type'] === $value ? 'selected' : '' ?>><?= esc($label) ?></option><?php endforeach; ?></select></div>
             <div class="col-12"><label class="form-label" for="published-description-<?= (int) $row['id'] ?>">Description</label><textarea class="form-control" id="published-description-<?= (int) $row['id'] ?>" name="description" maxlength="10000" required><?= esc((string) $row['description']) ?></textarea></div>
-            <div class="col-12"><button class="btn btn-primary" name="action" value="edit_published">Submit changes for review</button></div>
+            <div class="col-12"><button class="btn btn-primary" name="action" value="<?= $row['status'] === 'rejected' ? 'resubmit_rejected' : 'edit_published' ?>"><?= $row['status'] === 'rejected' ? 'Resubmit for review' : 'Submit changes for review' ?></button></div>
           </form>
         </details>
       <?php endif; ?>
