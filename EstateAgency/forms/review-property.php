@@ -34,7 +34,9 @@ if ($propertyId === false || $propertyId === null || $newStatus === null) {
 }
 
 try {
-    $statement = databaseConnection()->prepare(
+    $db = databaseConnection();
+    $db->beginTransaction();
+    $statement = $db->prepare(
         "UPDATE properties
          SET status = :status, reviewed_by = :reviewed_by, reviewed_at = CURRENT_TIMESTAMP
          WHERE id = :id AND status = 'pending'
@@ -46,8 +48,19 @@ try {
         'actor_id' => (int) $_SESSION['user']['id'],
         'id' => $propertyId,
     ]);
-    redirectToReview($statement->rowCount() === 1 ? 'updated' : 'not-pending');
+    if ($statement->rowCount() !== 1) {
+        $db->rollBack();
+        redirectToReview('not-pending');
+    }
+    $history = $db->prepare(
+        'INSERT INTO property_reviews (property_id, reviewer_id, decision, reviewed_at)
+         SELECT id, reviewed_by, :decision, reviewed_at FROM properties WHERE id = :id'
+    );
+    $history->execute(['decision' => $decision === 'approve' ? 'approved' : 'rejected', 'id' => $propertyId]);
+    $db->commit();
+    redirectToReview('updated');
 } catch (PDOException $exception) {
+    if (isset($db) && $db->inTransaction()) $db->rollBack();
     error_log('RealHome property review failed: ' . $exception->getMessage());
     redirectToReview('unavailable');
 }

@@ -87,6 +87,13 @@ docker compose --env-file docker/.env cp EstateAgency/database/migrations/007_le
 docker compose --env-file docker/.env exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" realhome_db < /tmp/007_legacy_listings.sql'
 ```
 
+For a database that already has migration 007, apply migration 008 once:
+
+```powershell
+docker compose --env-file docker/.env cp EstateAgency/database/migrations/008_property_reviews.sql db:/tmp/008_property_reviews.sql
+docker compose --env-file docker/.env exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" realhome_db < /tmp/008_property_reviews.sql'
+```
+
 ### Bootstrap the first administrator
 
 Administrator access is never available through public registration. Register the trusted account through **Register/Login**, then use the local database administrator prompt shown above and promote that exact username once:
@@ -128,6 +135,7 @@ Confirm that exactly one account was updated. Public registration never assigns 
 - Contact form submissions are saved in `contact_messages`.
 - Logged-in users can submit property details and choose sale or rent. New submissions are saved with `pending` status.
 - Trusted administrators manage agent access from `/admin_dashboard.php`. Trusted agents can approve or reject pending listings from `/agent_dashboard.php`. Approved listings appear in the **Recently Listed** catalogue and open a dynamic detail page.
+- Agent approvals and rejections after migration 008 are recorded with the reviewer and time. Agents can see history for listings in the review queue, and owners can see history for their own listings in My Listings. Earlier decisions are not backfilled.
 - A submission can include up to five validated JPEG, PNG, or WebP images (5 MB each). Images are stored outside the web root, previewed by agents during review, and served to the public only after publication.
 - Rebuild the web image after changing PHP upload settings. PHP allows six files through to the application so that submissions containing more than five can be rejected instead of silently truncated.
 - Agent access is checked against the current database role when opening the review queue, reviewing a listing, or viewing an unpublished image. Removing agent access takes effect without waiting for another login.

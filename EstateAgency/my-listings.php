@@ -5,6 +5,7 @@ require_once __DIR__ . '/includes/database.php';
 require_once __DIR__ . '/includes/session.php';
 require_once __DIR__ . '/includes/listing-validation.php';
 require_once __DIR__ . '/includes/property-images.php';
+require_once __DIR__ . '/includes/review-history.php';
 startRealHomeSession();
 header('Cache-Control: no-store, private');
 
@@ -137,6 +138,7 @@ try {
     $statement = $db->prepare('SELECT id,title,location,price,listing_type,type,status,description FROM properties WHERE submitted_by=? ORDER BY id DESC');
     $statement->execute([$userId]);
     $rows = $statement->fetchAll();
+    $reviewHistory = reviewHistoryForListings($db, $rows);
 } catch (PDOException $exception) {
     error_log('RealHome listing management failed: ' . $exception->getMessage());
     if ($_SERVER['REQUEST_METHOD'] === 'POST') listingRedirect('error');
@@ -164,6 +166,17 @@ $feedback = $messages[(string) ($_GET['status'] ?? '')] ?? null;
     <article class="card p-3 mb-3">
       <h2 class="h4"><?= esc((string) $row['title']) ?></h2>
       <p>Status: <?= esc(ucfirst((string) $row['status'])) ?></p>
+      <details class="mb-3">
+        <summary>Review history</summary>
+        <?php $reviews = $reviewHistory[(int) $row['id']] ?? []; ?>
+        <?php if ($reviews === []): ?><p>No recorded reviews.</p><?php else: ?>
+          <ul>
+            <?php foreach ($reviews as $review): ?>
+              <li><?= esc(ucfirst((string) $review['decision'])) ?> by <?= esc((string) $review['reviewer']) ?> on <?= esc((string) $review['reviewed_at']) ?></li>
+            <?php endforeach; ?>
+          </ul>
+        <?php endif; ?>
+      </details>
       <?php if ($row['status'] === 'pending'): ?>
         <form method="post">
           <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">

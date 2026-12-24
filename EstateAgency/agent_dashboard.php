@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/database.php';
 require_once __DIR__ . '/includes/session.php';
+require_once __DIR__ . '/includes/review-history.php';
 startRealHomeSession();
 
 try {
@@ -37,6 +38,7 @@ $statusMessages = [
 ];
 $feedback = $statusMessages[(string) ($_GET['review'] ?? '')] ?? null;
 $properties = [];
+$reviewHistory = [];
 $loadError = false;
 
 try {
@@ -49,6 +51,7 @@ try {
          ORDER BY p.created_at ASC, p.id ASC"
     );
     $properties = $statement->fetchAll();
+    $reviewHistory = reviewHistoryForListings(databaseConnection(), $properties);
     if ($properties !== []) {
         $ids = array_map(static fn (array $property): int => (int) $property['id'], $properties);
         $marks = implode(',', array_fill(0, count($ids), '?'));
@@ -128,6 +131,17 @@ try {
                   <?= escapeHtml(ucfirst((string) $property['type'])) ?>
                 </p>
                 <p><?= nl2br(escapeHtml((string) $property['description'])) ?></p>
+                <details class="mb-3">
+                  <summary>Review history</summary>
+                  <?php $reviews = $reviewHistory[(int) $property['id']] ?? []; ?>
+                  <?php if ($reviews === []): ?><p>No recorded reviews.</p><?php else: ?>
+                    <ul>
+                      <?php foreach ($reviews as $review): ?>
+                        <li><?= escapeHtml(ucfirst((string) $review['decision'])) ?> by <?= escapeHtml((string) $review['reviewer']) ?> on <?= escapeHtml((string) $review['reviewed_at']) ?></li>
+                      <?php endforeach; ?>
+                    </ul>
+                  <?php endif; ?>
+                </details>
                 <p class="small text-muted">Submitted by <?= escapeHtml((string) $property['submitter']) ?> on <?= escapeHtml((string) $property['created_at']) ?></p>
                 <form action="forms/review-property.php" method="post" class="d-flex gap-2">
                   <input type="hidden" name="csrf_token" value="<?= escapeHtml((string) $_SESSION['csrf_token']) ?>">
