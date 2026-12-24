@@ -47,7 +47,7 @@ Statuses: **Baseline** = exists in some form; **Proposed** = candidate work not 
 | Agent account administration | Implemented; local schema and access checks verified | Trusted admins can grant/revoke agent access; changes are audited, and public registration cannot assign privileged roles. |
 | Responsive and accessible UI improvements | Implemented; source review completed | Core form labels, catalogue image descriptions, live feedback, keyboard focus, reduced-motion behavior, and small-screen form spacing have been improved. |
 | Account-synced favorites | Browser verified | Database-backed favorites sync to accounts; static listings remain local. |
-| Listing owner management | Rejected resubmission implemented; verification pending | Owners can edit and resubmit rejected or published listings for review, and update descriptions or withdraw pending listings. |
+| Listing owner management | HTTP workflow verified | Owners can edit and resubmit rejected or published listings for review, and update descriptions or withdraw pending listings. |
 | Property enquiry workflow | HTTP verified | Published listing enquiries are stored against the listing and available in the administrator inbox. Email delivery remains unconfigured. |
 | Catalogue data quality and pagination | Imported and locally verified | Community filters run in MySQL before pagination. Ten legacy listings and 67 images were imported under the local administrator; the listing 3 address is 312 Venice Blvd. |
 | Agent profile management | Implemented | Admins can publish account-linked profiles on the Agents page; original team cards remain separate. |
@@ -141,7 +141,7 @@ On successful resubmission, set the listing to `pending`, clear the current revi
 
 Affected areas: `EstateAgency/my-listings.php`, the shared listing validation, and `EstateAgency/SETUP.md`. No schema migration is expected.
 
-**Status: Approved and implemented; workflow verification pending.**
+**Status: Implemented and verified locally through HTTP.**
 
 ### Proposed next slice — listing review history
 
@@ -223,7 +223,8 @@ Affected: `EstateAgency/properties.html`, `EstateAgency/listproperty.html`, `Est
 
 ## Progress notes
 
-- 2026-12-23: User approved rejected listing resubmission. Owners can edit the existing listing fields and return a rejected listing to pending review; an ownership- and status-checked update preserves its images, favorites, and review history and clears the current reviewer fields. No schema migration was needed. PHP syntax checked; end-to-end resubmission has not been verified.
+- 2026-12-23: User approved rejected listing resubmission. Owners can edit the existing listing fields and return a rejected listing to pending review; an ownership- and status-checked update preserves its images, favorites, and review history and clears the current reviewer fields. No schema migration was needed.
+- 2026-12-23: Verified the complete rejection, resubmission, and approval workflow through local HTTP in an isolated database. Checked owner and non-owner access, CSRF, invalid and stale submissions, updated fields, hidden pending detail and image, agent preview, and retained image, favorite, and review history. Confirmed public access and favorite visibility after approval. Temporary database, upload directory, and verification log were removed. Browser interaction was not included.
 - 2026-12-23: User approved listing review history. Added migration 008 and the history table, transactional review decisions, and read-only history on the agent queue and owner listings. Applied migration 008 locally and checked PHP syntax. Historical decisions were not backfilled.
 - 2026-12-23: Verified review history through local HTTP against an isolated temporary database. Confirmed approval, rejection, reviewer/time consistency, duplicate prevention, non-agent and CSRF rejection, owner-only visibility, persistence through owner revision, and agent queue visibility. A forced history insert failure rolled back the listing status and reviewer fields. The temporary database and verification log were removed. Browser interaction was not part of this check.
 - 2026-12-23: User approved replacing all listing photos. Added owner-only replacement for pending and published listings, transactional metadata changes, re-review for published listings, and logging for failed cleanup. Existing details and favorites are preserved.
