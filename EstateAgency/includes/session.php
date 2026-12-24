@@ -12,7 +12,9 @@ function startRealHomeSession(): void
     loadLocalEnvironment();
     $secureSetting = getenv('REALHOME_SESSION_SECURE');
     if ($secureSetting !== false && !in_array($secureSetting, ['', '0', '1'], true)) {
-        throw new RuntimeException('REALHOME_SESSION_SECURE must be 0 or 1.');
+        error_log('Invalid REALHOME_SESSION_SECURE setting; expected 0 or 1.');
+        http_response_code(500);
+        exit;
     }
     $secureCookie = $secureSetting === '1' || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
 
