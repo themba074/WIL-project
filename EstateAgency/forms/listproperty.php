@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/includes/database.php';
 require_once dirname(__DIR__) . '/includes/session.php';
 require_once dirname(__DIR__) . '/includes/property-images.php';
+require_once dirname(__DIR__) . '/includes/listing-validation.php';
 startRealHomeSession();
 
 function redirectToListing(string $status): void
@@ -27,20 +28,8 @@ if (!isValidCsrfToken($_POST['csrf_token'] ?? null)) {
     redirectToListing('invalid');
 }
 
-$title = trim((string) ($_POST['title'] ?? ''));
-$location = trim((string) ($_POST['location'] ?? ''));
-$description = trim((string) ($_POST['description'] ?? ''));
-$type = (string) ($_POST['type'] ?? '');
-$listingType = (string) ($_POST['listing_type'] ?? '');
-$price = filter_var($_POST['price'] ?? null, FILTER_VALIDATE_FLOAT);
-$allowedTypes = ['house', 'apartment', 'condo', 'land'];
-
-if ($title === '' || strlen($title) > 180
-    || $location === '' || strlen($location) > 255
-    || $description === '' || strlen($description) > 10000
-    || !in_array($type, $allowedTypes, true)
-    || !in_array($listingType, ['sale', 'rent'], true)
-    || $price === false || $price <= 0 || $price > 9999999999.99) {
+$details = validatedListingDetails($_POST);
+if ($details === null) {
     redirectToListing('invalid');
 }
 
@@ -53,12 +42,12 @@ try {
          VALUES (:title, :location, :price, :listing_type, :description, :type, :status, :submitted_by)'
     );
     $statement->execute([
-        'title' => $title,
-        'location' => $location,
-        'price' => number_format((float) $price, 2, '.', ''),
-        'listing_type' => $listingType,
-        'description' => $description,
-        'type' => $type,
+        'title' => $details['title'],
+        'location' => $details['location'],
+        'price' => $details['price'],
+        'listing_type' => $details['listing_type'],
+        'description' => $details['description'],
+        'type' => $details['type'],
         'status' => 'pending',
         'submitted_by' => (int) $_SESSION['user']['id'],
     ]);

@@ -22,13 +22,14 @@ if (!$owner) {
     exit(1);
 }
 $root = realpath(dirname(__DIR__));
-$assetRoot = realpath($root . '/assets/img/properties');
+$legacyRoot = dirname($root) . '/legacy-listings';
+$assetRoot = realpath($legacyRoot . '/assets/img/properties');
 $storedImages = [];
 
 try {
     $listings = [];
     for ($number = 1; $number <= 10; $number++) {
-        $html = file_get_contents($root . '/property' . $number . '.html');
+        $html = file_get_contents($legacyRoot . '/property' . $number . '.html');
         $document = new DOMDocument();
         $previous = libxml_use_internal_errors(true);
         $document->loadHTML('<?xml encoding="UTF-8">' . $html);
@@ -63,7 +64,7 @@ try {
         $imagePaths = [];
         foreach ($xpath->query('//div[contains(concat(" ",normalize-space(@class)," ")," swiper-slide ")]/img') as $image) {
             $relative = str_replace('\\', '/', $image->getAttribute('src'));
-            $path = realpath($root . '/' . $relative);
+            $path = realpath($legacyRoot . '/' . $relative);
             if (!$path || !str_starts_with($path, $assetRoot . DIRECTORY_SEPARATOR) || !is_file($path)) {
                 throw new RuntimeException("Listing $number has an unavailable image.");
             }

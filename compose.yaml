@@ -6,6 +6,7 @@ services:
       - "8080:80"
     volumes:
       - ./EstateAgency:/var/www/html
+      - ./legacy-listings:/var/www/legacy-listings:ro
       - realhome-property-uploads:/var/www/uploads
     environment:
       REALHOME_DB_HOST: db

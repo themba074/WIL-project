@@ -105,7 +105,7 @@ After migration 007 and administrator bootstrap, preview the existing ten static
 docker compose --env-file docker/.env exec web php database/import-legacy.php --owner=ADMIN_USERNAME
 ```
 
-Review the output and source content. To perform the import, repeat the command with `--apply`. The importer creates published database listings assigned to that admin and copies their existing gallery images to the private upload volume. It stops if any legacy records already exist. Listing 3 uses the confirmed 312 Venice Blvd address; listing 9 uses its catalogue address as its title because its detail page has placeholder text. Existing static links redirect to database detail pages after a successful import. The old pages remain available if the mapping service cannot be reached. Signed-in users' locally saved legacy favorites are moved to their account the next time they open Favorites.
+Review the output and source content. To perform the import, repeat the command with `--apply`. The importer creates published database listings assigned to that admin and copies their existing gallery images to the private upload volume. It stops if any legacy records already exist. Listing 3 uses the confirmed 312 Venice Blvd address; listing 9 uses its catalogue address as its title because its detail page has placeholder text. The original source pages and their property images are stored outside the web document root in the repository's `legacy-listings` directory. Docker mounts this directory read-only for the importer. Existing links redirect to published database listings; they show an unavailable message while a listing is pending review or if the mapping service cannot be reached. On a fresh installation, run the importer before relying on legacy property links. Signed-in users' locally saved legacy favorites are moved to their account the next time they open Favorites.
 
 ### Grant a trusted account agent access
 
@@ -134,12 +134,12 @@ Confirm that exactly one account was updated. Public registration never assigns 
 - The `realhome-property-uploads` Docker volume persists independently from the web container. Back it up alongside the database volume if listing photos must be retained.
 - Account favorites are stored for database-backed listings. Guest favorites remain in browser storage; legacy favorites can sync after their listings are imported.
 - After sign-in, the favorites page merges available guest database listings into the account. Static listing favorites stay on the device until the corresponding listings are imported.
-- Submitters can view their listings, update a pending description, or withdraw a pending submission at `/my-listings.php`.
+- Submitters can view their listings, update a pending description, or withdraw a pending submission at `/my-listings.php`. They can also edit the title, location, price, listing type, property type, and description of a published listing. Saving published changes returns the listing to pending review and hides it until an agent approves it again. Existing photos and favorites remain attached.
 - Published listing enquiries are saved with their property in `contact_messages`. Administrators can read recent enquiries at `/enquiries.php` and publish agent profiles at `/agent-directory.php`. The inbox is limited to administrators and displays 50 messages per page.
 - Published profiles for accounts with the current `agent` role appear on `/agents.html`. The original team cards are displayed separately until they can be matched to real accounts.
-- Editing/deleting published listings is not part of the current implementation.
-- The ten original static property pages remain available until the administrator imports them. Imported listings replace their static catalogue cards and old links redirect to the database detail pages.
-- The original static agent cards remain separate from the account-managed agent directory. Community listing filters are applied in MySQL before pagination; remaining static cards are filtered in the browser. Community listings load 24 at a time.
+- Replacing images or deleting published listings is not part of the current implementation.
+- The original property source pages are kept outside the web root for importing. Old property links resolve to published database records and show an unavailable message while those records are pending review.
+- The original static agent cards remain separate from the account-managed agent directory. Catalogue listing filters are applied in MySQL before pagination. Listings load 24 at a time.
 
 ## Troubleshooting
 

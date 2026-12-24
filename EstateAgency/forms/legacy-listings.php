@@ -10,9 +10,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 }
 try {
     require_once dirname(__DIR__) . '/includes/database.php';
-    $rows = databaseConnection()->query("SELECT id, legacy_number FROM properties WHERE legacy_number IS NOT NULL AND status = 'published'")->fetchAll();
+    $rows = databaseConnection()->query('SELECT id, legacy_number, status FROM properties WHERE legacy_number IS NOT NULL')->fetchAll();
     $mapping = [];
-    foreach ($rows as $row) $mapping[(int) $row['legacy_number']] = (int) $row['id'];
+    foreach ($rows as $row) $mapping[(int) $row['legacy_number']] = $row['status'] === 'published' ? (int) $row['id'] : null;
     echo json_encode((object) $mapping);
 } catch (PDOException $exception) {
     error_log('Legacy listing lookup failed: ' . $exception->getMessage());
