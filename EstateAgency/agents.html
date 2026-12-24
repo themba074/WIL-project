@@ -26,7 +26,7 @@
   <!-- Main CSS File -->
   <link href="assets/css/main.css?v=nav2" rel="stylesheet">
 
-  <link rel="stylesheet" href="assets/css/refresh.css?v=2">
+  <link rel="stylesheet" href="assets/css/refresh.css?v=3">
 </head>
 
 <body class="agents-page">
@@ -93,92 +93,14 @@
         <p>Meet the agents currently listed with RealHome.</p>
         <a class="btn btn-outline-primary mt-3" href="agent_dashboard.php">Agent listing review</a>
       </div>
-      <div class="container mb-5">
+      <div class="container">
         <p id="public-agents-message" role="status" aria-live="polite">Loading agent profiles…</p>
         <div id="public-agents-list" class="row gy-4"></div>
-      </div>
-      <div class="container">
-        <h2 class="h4 mb-4">Our team</h2>
-        <div class="row gy-5">
-          <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
-            <div class="member">
-              <div class="pic"><img src=assets\img\team\istockphoto-1413765605-612x612.jpg class="img-fluid" alt=""></div>
-              <div class="member-info">
-                <h4>Thando Mabuza</h4>
-                <span>Chief Executive Officer</span>
-                <div class="social">
-                  <a href=""><i class="bi bi-twitter-x"></i></a>
-                  <a href=""><i class="bi bi-facebook"></i></a>
-                  <a href=""><i class="bi bi-instagram"></i></a>
-                  <a href=""><i class="bi bi-linkedin"></i></a>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
-            <div class="member">
-              <div class="pic"><img src=assets\img\team\istockphoto-1466995518-612x612.jpg class="img-fluid" alt=""></div>
-              <div class="member-info">
-                <h4>Sarah van Vyk</h4>
-                <span href="agent_information.html">Real Estate Agent</span>
-                <div class="social">
-                  <a href=""><i class="bi bi-twitter-x"></i></a>
-                  <a href=""><i class="bi bi-facebook"></i></a>
-                  <a href=""><i class="bi bi-instagram"></i></a>
-                  <a href="agent_information.html"><i class="bi bi-linkedin"></i></a>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
-            <div class="member">
-              <div class="pic"><img src=assets\img\team\istockphoto-1887449620-612x612.jpg class="img-fluid" alt=""></div>
-              <div class="member-info">
-                <h4>Mlungisi Sithole</h4>
-                <span>Business Development Manager</span>
-                <div class="social">
-                  <a href=""><i class="bi bi-twitter-x"></i></a>
-                  <a href=""><i class="bi bi-facebook"></i></a>
-                  <a href=""><i class="bi bi-instagram"></i></a>
-                  <a href=""><i class="bi bi-linkedin"></i></a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
 
   </main>
-  <script>
-    const agentsMessage = document.getElementById('public-agents-message');
-    const agentsList = document.getElementById('public-agents-list');
-    fetch('forms/public-agents.php')
-      .then(response => response.ok ? response.json() : Promise.reject())
-      .then(agents => {
-        if (!Array.isArray(agents)) throw new Error('Invalid directory response');
-        agentsMessage.textContent = agents.length ? '' : 'No agent profiles have been published yet.';
-        agents.forEach(agent => {
-          const column = document.createElement('div');
-          column.className = 'col-lg-4 col-md-6';
-          const article = document.createElement('article');
-          article.className = 'card h-100';
-          const body = document.createElement('div');
-          body.className = 'card-body';
-          const name = document.createElement('h3');
-          name.className = 'h5';
-          name.textContent = agent.display_name;
-          const biography = document.createElement('p');
-          biography.className = 'mb-0';
-          biography.textContent = agent.biography;
-          body.append(name, biography);
-          article.appendChild(body);
-          column.appendChild(article);
-          agentsList.appendChild(column);
-        });
-      })
-      .catch(() => { agentsMessage.textContent = 'Agent profiles are temporarily unavailable.'; });
-  </script>
+
 
   <footer id="footer" class="footer light-background">
 
@@ -255,6 +177,7 @@
   <!-- Main JS File -->
   <script src="assets/js/main.js?v=nav2"></script>
 
+  <script src="assets/js/agent-profiles.js?v=1"></script>
 </body>
 
 </html>

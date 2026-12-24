@@ -87,6 +87,9 @@ a:hover { color: #093f43; }
 .real-estate .card .card-body h3 a { color: var(--rh-ink); }
 .real-estate .card .card-body .sale-rent { padding: 0; margin-bottom: 9px; color: var(--rh-teal-dark); border: 0; font-weight: 700; }
 .property-location { color: var(--rh-muted); }
+.agent-profile { padding: 26px; border: 1px solid var(--rh-line); border-radius: 12px; background: #fff; box-shadow: 0 10px 35px rgba(23,52,58,.05); }
+.agent-profile h3 { color: var(--rh-ink); font-size: 1.25rem; }
+.agent-profile p { margin-bottom: 0; color: var(--rh-muted); white-space: pre-wrap; overflow-wrap: anywhere; }
 .btn-primary, .form-container #submit-button, .contact .php-email-form button[type=submit] { background: var(--rh-teal-dark); border-color: var(--rh-teal-dark); color: #fff; border-radius: 7px; }
 .btn-primary:hover, .form-container #submit-button:hover, .contact .php-email-form button[type=submit]:hover { background: #093f43; border-color: #093f43; color: #fff; }
 .btn-outline-primary { color: var(--rh-teal-dark); border-color: var(--rh-teal-dark); }
