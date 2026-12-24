@@ -43,7 +43,7 @@ Statuses: **Baseline** = exists in some form; **Proposed** = candidate work not 
 | Dynamic property search, filters, and listing pages | Implemented; HTTP routes verified | Published database listings appear in the catalogue and open a published-only detail page. Filter logic covers static and database cards; interactive browser filtering was not separately exercised. |
 | Agent review and publication workflow | Verified locally | An agent-only queue supports approve/reject and stores reviewer/time audit fields; approved listings become public. |
 | Listing review history | HTTP workflow verified | Future approval and rejection events are written transactionally and shown to listing owners and review agents. |
-| Rejection feedback | Implemented; verification pending | Agents provide an owner-visible reason when rejecting a listing; previous review records remain valid. |
+| Rejection feedback | HTTP workflow verified | Agents provide an owner-visible reason when rejecting a listing; previous review records remain valid. |
 | Property image uploads | Implemented; syntax and local configuration verified | Up to five validated JPEG/PNG/WebP images are stored privately and served to agents for review and the public only after publication. |
 | Agent account administration | Implemented; local schema and access checks verified | Trusted admins can grant/revoke agent access; changes are audited, and public registration cannot assign privileged roles. |
 | Responsive and accessible UI improvements | Implemented; source review completed | Core form labels, catalogue image descriptions, live feedback, keyboard focus, reduced-motion behavior, and small-screen form spacing have been improved. |
@@ -142,7 +142,7 @@ Add a nullable reason column through a schema migration so older review records 
 
 Affected areas: `EstateAgency/agent_dashboard.php`, `EstateAgency/forms/review-property.php`, `EstateAgency/includes/review-history.php`, `EstateAgency/my-listings.php`, the database schema and migration, and `EstateAgency/SETUP.md`.
 
-**Status: Approved and implemented; workflow verification pending.**
+**Status: Implemented and verified locally through HTTP.**
 
 ### Proposed next slice — resubmit rejected listings
 
@@ -234,7 +234,8 @@ Affected: `EstateAgency/properties.html`, `EstateAgency/listproperty.html`, `Est
 
 ## Progress notes
 
-- 2026-12-23: User approved rejection feedback. Added a nullable reason to review history and migration 009, server-side validation for rejection reasons, and escaped reason display for owners and review agents. Applied migration 009 locally and checked PHP syntax. End-to-end behavior has not been verified; existing review rows remain unchanged.
+- 2026-12-23: User approved rejection feedback. Added a nullable reason to review history and migration 009, server-side validation for rejection reasons, and escaped reason display for owners and review agents. Applied migration 009 locally and checked PHP syntax. Existing review rows remain unchanged.
+- 2026-12-23: Verified rejection feedback end to end through local HTTP against an isolated database. Confirmed missing, whitespace, oversized, and invalid UTF-8 reasons are rejected; role and CSRF checks; escaped owner and agent displays; resubmission and approval; approval without a reason; and compatibility with older review rows. A forced history insert failure rolled back the status and reviewer fields. Temporary resources were removed. Browser interaction was not included.
 - 2026-12-23: User approved rejected listing resubmission. Owners can edit the existing listing fields and return a rejected listing to pending review; an ownership- and status-checked update preserves its images, favorites, and review history and clears the current reviewer fields. No schema migration was needed.
 - 2026-12-23: Verified the complete rejection, resubmission, and approval workflow through local HTTP in an isolated database. Checked owner and non-owner access, CSRF, invalid and stale submissions, updated fields, hidden pending detail and image, agent preview, and retained image, favorite, and review history. Confirmed public access and favorite visibility after approval. Temporary database, upload directory, and verification log were removed. Browser interaction was not included.
 - 2026-12-23: User approved listing review history. Added migration 008 and the history table, transactional review decisions, and read-only history on the agent queue and owner listings. Applied migration 008 locally and checked PHP syntax. Historical decisions were not backfilled.
