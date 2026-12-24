@@ -14,7 +14,7 @@ RealHome is an estate agency website located in `EstateAgency/`. It contains sta
 - Use password hashing and login sessions; restrict actions by user role and ownership.
 - Get explicit user approval for a proposed implementation before changing application code. See `AGENTS.md`.
 
-## Current baseline
+## Initial baseline
 
 - Pages include home, about, services, properties, agents, contact, registration/login, favorites, property submission, and ten property detail pages.
 - Frontend assets include CSS, JavaScript, property images, and bundled Bootstrap, Swiper, AOS, Font Awesome, and Bootstrap Icons.
@@ -32,14 +32,14 @@ Statuses: **Baseline** = exists in some form; **Proposed** = candidate work not 
 | Feature / work area | Status | Notes |
 |---|---|---|
 | Property browsing and detail pages | Baseline | Static HTML pages and bundled property photos. |
-| Favorites | Baseline | Browser local storage; no account synchronization. |
+| Favorites | Partly implemented | Database-backed favorites sync to accounts; legacy static favorites remain on the device. |
 | User registration and login | Verified locally | Registration and login/session flows passed via HTTP in the Docker environment. Public sign-up assigns only `buyer_seller`. |
 | Contact form | Verified locally | A valid contact submission was saved and returned success through the HTTP handler. |
-| Property submission | Verified locally | A signed-in submission was saved as pending and returned the expected confirmation. Image uploads and management actions are deferred. |
+| Property submission | Verified locally | Signed-in submissions support images and pending review; owners can edit descriptions or withdraw pending submissions. |
 | Local setup and database schema documentation | Verified locally | Docker setup initialized the schema in a fresh local MySQL volume. |
 | Container-based local development | Verified locally | Compose config validated; PHP/Apache and MySQL containers are running, and the database reports healthy. |
 | Secure, consistent PHP database layer | Verified locally | Shared PDO connection and prepared statements were exercised by all three handlers. |
-| Authentication and role-based access | Partly implemented | Sessions and CSRF tokens are in place; public role escalation is blocked. Agent management and ownership-based listing administration remain deferred. |
+| Authentication and role-based access | Partly implemented | Sessions and CSRF tokens are in place; admins manage agent access and owners can manage pending submissions. |
 | Dynamic property search, filters, and listing pages | Implemented; HTTP routes verified | Published database listings appear in the catalogue and open a published-only detail page. Filter logic covers static and database cards; interactive browser filtering was not separately exercised. |
 | Agent review and publication workflow | Verified locally | An agent-only queue supports approve/reject and stores reviewer/time audit fields; approved listings become public. |
 | Property image uploads | Implemented; syntax and local configuration verified | Up to five validated JPEG/PNG/WebP images are stored privately and served to agents for review and the public only after publication. |
@@ -50,7 +50,7 @@ Statuses: **Baseline** = exists in some form; **Proposed** = candidate work not 
 | Property enquiry workflow | HTTP verified | Published listing enquiries are stored against the listing and available in the administrator inbox. Email delivery remains unconfigured. |
 | Catalogue data quality and pagination | Partially implemented | Community listings load in pages; legacy cards remain static and separate. |
 | Agent profile management | HTTP verified | Admins can publish account-linked profiles; original static cards remain. |
-| Deployment readiness and operations | Proposed | Local Docker setup is documented; production deployment, backups, monitoring, and mail delivery are not configured. |
+| Deployment readiness and operations | Partially implemented | Basic database health endpoint and local backup script added. Production deployment, off-machine backup scheduling, monitoring service, and mail delivery are not configured. |
 
 ## First functionality audit
 
@@ -187,6 +187,7 @@ Affected: `EstateAgency/properties.html`, `EstateAgency/listproperty.html`, `Est
 
 ## Progress notes
 
+- 2026-12-23: Added a basic database connectivity endpoint and a local script to export the database and property image volume to a new directory. Verified the healthy endpoint, restored a dump into a temporary database with seven tables, and restored and compared a nonempty upload archive. Temporary resources were removed. Production scheduling, secure off-machine storage, monitoring integration, and periodic restore rehearsals remain outstanding.
 - 2026-12-23: Added a paginated administrator-only enquiry inbox for database-stored contact messages. Local HTTP checks verified administrator access, buyer rejection, and escaping of message content; temporary test records were removed. Email delivery remains unconfigured.
 - 2026-12-23: Fixed stale agent sessions retaining review and private-image access after demotion. Verified queue access and rejection of a review after demotion using a temporary account and listing, then removed them. Added client-side image count feedback and configured PHP to pass a sixth file to the server for rejection. Rebuilt the local web image from the previously built project image and verified `max_file_uploads` is 6. Static catalogue consolidation and production hosting, backups, monitoring, and email delivery remain outstanding.
 - 2026-12-20: Repository cloned and initial structure inspected.

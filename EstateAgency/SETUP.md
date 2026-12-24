@@ -134,6 +134,18 @@ Confirm that exactly one account was updated. Public registration never assigns 
 
 The Compose configuration is for local development. Before a production launch, select a hosting environment and mail service, configure HTTPS and secret storage, and arrange monitoring. Back up the database and the property upload volume together to an off-machine destination, restrict access to the backups, and rehearse restoring both into an isolated environment. The contact form currently records enquiries in the database; it does not send email.
 
+The `/health.php` endpoint returns HTTP 200 when the application can connect to MySQL and HTTP 503 when it cannot. It is suitable for a basic availability monitor; it does not check the upload volume, email delivery, or backup health.
+
+For a local backup, run the following from the repository root while the database and web containers are running. Choose a new directory on a protected drive:
+
+```powershell
+./docker/backup.ps1 -Destination 'C:\secure-backups\realhome-2026-12-23'
+```
+
+This creates `database.sql` and `uploads.tar`. The files contain private account and enquiry data and property photos; restrict access and move a copy to a protected off-machine location. The database dump and image archive are captured sequentially, so pause listing and upload changes during a backup to keep them consistent. If the command fails, treat the destination as incomplete. Rehearse restoration into a separate environment before relying on a backup.
+
+On 2026-12-23, a local rehearsal restored the database dump into a separate temporary database and extracted an upload archive containing a temporary marker into a separate directory. The restored database contained seven tables, and the extracted archive matched its source. The temporary resources were removed. Repeat this rehearsal for actual backups and verify representative records and images; scheduling and off-machine storage are still required.
+
 The ten legacy listings are hand-authored content and are not owned by database accounts. Before migrating them, confirm which account should own them and verify the listing information and rights to their images. The existing static agent cards likewise need to be matched to actual agent accounts before replacing them with account-managed profiles.
 
 The mobile navigation control is keyboard operable and exposes its expanded state. The catalogue was checked at a 390 × 844 viewport; additional devices and assistive technologies have not yet been checked.
