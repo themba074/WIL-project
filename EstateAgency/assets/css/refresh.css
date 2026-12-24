@@ -65,7 +65,7 @@ a:hover { color: #093f43; }
 
 /* Pages, listings, and forms */
 .page-title { background: #eaf2ee; }
-.page-title .heading { padding: 55px 0 32px; }
+.page-title .heading { padding: 131px 0 32px; }
 .page-title h1 { font-family: Georgia, serif; font-size: clamp(2.4rem, 4vw, 3.8rem); font-weight: 400; }
 .page-title .heading p { color: var(--rh-muted); }
 .page-title .breadcrumbs { background: transparent; }
@@ -110,6 +110,7 @@ details > summary { cursor: pointer; color: var(--rh-teal-dark); font-weight: 60
 }
 @media (max-width: 575px) {
   .header { min-height: 68px; }
+  .page-title .heading { padding-top: 112px; }
   .hero-layout { padding-top: 105px; padding-bottom: 30px; }
   .hero .hero-intro h2 { font-size: clamp(2.7rem, 12vw, 3.8rem); }
   .hero-description { font-size: 1rem; }

@@ -83,7 +83,7 @@ try {
   <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
   <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
   <link href="assets/css/main.css" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/refresh.css?v=1">
+  <link rel="stylesheet" href="assets/css/refresh.css?v=2">
 </head>
 <body>
   <header class="header d-flex align-items-center">

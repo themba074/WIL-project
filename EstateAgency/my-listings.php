@@ -157,7 +157,7 @@ $feedback = $messages[(string) ($_GET['status'] ?? '')] ?? null;
   <title>My listings - RealHome</title>
   <link rel="stylesheet" href="assets/vendor/bootstrap/css/bootstrap.min.css">
   <link rel="stylesheet" href="assets/css/main.css">
-  <link rel="stylesheet" href="assets/css/refresh.css?v=1">
+  <link rel="stylesheet" href="assets/css/refresh.css?v=2">
 </head>
 <body>
 <main class="container py-4">
