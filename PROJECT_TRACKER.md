@@ -42,7 +42,7 @@ Statuses: **Baseline** = exists in some form; **Proposed** = candidate work not 
 | Authentication and role-based access | Partly implemented | Sessions and CSRF tokens are in place; admins manage agent access and owners can manage pending submissions. |
 | Dynamic property search, filters, and listing pages | Implemented; HTTP routes verified | Published database listings appear in the catalogue and open a published-only detail page. Filter logic covers static and database cards; interactive browser filtering was not separately exercised. |
 | Agent review and publication workflow | Verified locally | An agent-only queue supports approve/reject and stores reviewer/time audit fields; approved listings become public. |
-| Listing review history | Implemented; verification pending | Future approval and rejection events are written transactionally and shown to listing owners and review agents. |
+| Listing review history | HTTP workflow verified | Future approval and rejection events are written transactionally and shown to listing owners and review agents. |
 | Property image uploads | Implemented; syntax and local configuration verified | Up to five validated JPEG/PNG/WebP images are stored privately and served to agents for review and the public only after publication. |
 | Agent account administration | Implemented; local schema and access checks verified | Trusted admins can grant/revoke agent access; changes are audited, and public registration cannot assign privileged roles. |
 | Responsive and accessible UI improvements | Implemented; source review completed | Core form labels, catalogue image descriptions, live feedback, keyboard focus, reduced-motion behavior, and small-screen form spacing have been improved. |
@@ -141,7 +141,7 @@ Show the history to authorized agents in the review queue and to the listing own
 
 Affected areas: `EstateAgency/database/schema.sql`, a new migration, `EstateAgency/forms/review-property.php`, `EstateAgency/agent_dashboard.php`, `EstateAgency/my-listings.php`, and `EstateAgency/SETUP.md`. Review notes, owner notifications, and account management are separate work.
 
-**Status: Approved and implemented; workflow verification pending.**
+**Status: Implemented and verified locally through HTTP.**
 
 ### Proposed next slice — replace listing images
 
@@ -213,7 +213,8 @@ Affected: `EstateAgency/properties.html`, `EstateAgency/listproperty.html`, `Est
 
 ## Progress notes
 
-- 2026-12-23: User approved listing review history. Added migration 008 and the history table, transactional review decisions, and read-only history on the agent queue and owner listings. Applied migration 008 locally and checked PHP syntax. End-to-end and rollback behavior have not been verified. Historical decisions were not backfilled.
+- 2026-12-23: User approved listing review history. Added migration 008 and the history table, transactional review decisions, and read-only history on the agent queue and owner listings. Applied migration 008 locally and checked PHP syntax. Historical decisions were not backfilled.
+- 2026-12-23: Verified review history through local HTTP against an isolated temporary database. Confirmed approval, rejection, reviewer/time consistency, duplicate prevention, non-agent and CSRF rejection, owner-only visibility, persistence through owner revision, and agent queue visibility. A forced history insert failure rolled back the listing status and reviewer fields. The temporary database and verification log were removed. Browser interaction was not part of this check.
 - 2026-12-23: User approved replacing all listing photos. Added owner-only replacement for pending and published listings, transactional metadata changes, re-review for published listings, and logging for failed cleanup. Existing details and favorites are preserved.
 - 2026-12-23: Verified photo replacement through real multipart HTTP requests against an isolated temporary database and upload directory. Checks passed for pending and published replacement; non-owner, invalid CSRF, missing/invalid/oversized/excess files, and stale-status rejection; old-file removal after success; rollback and new-file cleanup after a forced database insert failure; pending image access; retained favorites; and agent re-approval. Temporary resources were removed. This check did not simulate filesystem cleanup failure, a lost database connection during commit, or browser interaction.
 - 2026-12-23: Replaced the Properties submenu icon with a separately named button that exposes its expanded state. Verified opening the submenu using the keyboard at desktop width and at 390 × 844 in the local browser. Updated shared asset URLs so browsers pick up the revised navigation. The local database still has no agent accounts to map to the static team cards; physical-device and assistive-technology review remains outstanding.
