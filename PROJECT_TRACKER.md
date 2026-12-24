@@ -132,6 +132,16 @@ The audit below surfaced additional candidate work. Prioritize and approve each 
 3. **Further accessibility and device review.** Check additional screen sizes, keyboard paths, and assistive technologies.
 4. **Published listing management follow-up.** Consider image replacement, richer review history, and whether owners should manage other listing statuses.
 
+### Proposed next slice — replace listing images
+
+Allow an owner to replace all photos on one pending or published listing from My Listings. Reuse the existing JPEG, PNG, and WebP validation and the five-file, 5 MB-per-file limits. Keep the current photos when the replacement upload is invalid or the database update fails. A successful replacement on a published listing returns it to pending review, clears the previous review details, and hides it until an agent approves it again. Favorites and listing details remain associated with the same listing.
+
+The handler would require a current owner session and CSRF token, check the listing status within a database transaction, and clean up newly stored files on failure. Remove superseded private files only after the database transaction succeeds; document how failed filesystem cleanup is reported and handled. The agent review page should show the replacement photos.
+
+Affected areas: `EstateAgency/my-listings.php`, `EstateAgency/includes/property-images.php`, the property image metadata, and `EstateAgency/SETUP.md`. Individual photo ordering, partial deletion, remote URLs, and replacing photos on rejected or withdrawn listings are outside this slice.
+
+**Status: Proposed; awaiting explicit approval.**
+
 ### Proposed next slice — editing published listings
 
 Allow a listing owner to update the title, location, price, sale/rent selection, property type, and description from My Listings. Validate the same fields and limits used for new submissions, enforce ownership and CSRF checks, and apply each change atomically.
