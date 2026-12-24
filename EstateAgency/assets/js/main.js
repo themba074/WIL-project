@@ -25,12 +25,25 @@
   /**
    * Mobile nav toggle
    */
-  const mobileNavToggleBtn = document.querySelector('.mobile-nav-toggle');
+  let mobileNavToggleBtn = document.querySelector('.mobile-nav-toggle');
+  if (mobileNavToggleBtn && mobileNavToggleBtn.tagName !== 'BUTTON') {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = mobileNavToggleBtn.className;
+    button.setAttribute('aria-label', 'Open navigation');
+    button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-controls', 'navmenu');
+    mobileNavToggleBtn.replaceWith(button);
+    mobileNavToggleBtn = button;
+  }
 
   function mobileNavToogle() {
     document.querySelector('body').classList.toggle('mobile-nav-active');
     mobileNavToggleBtn.classList.toggle('bi-list');
     mobileNavToggleBtn.classList.toggle('bi-x');
+    const expanded = document.body.classList.contains('mobile-nav-active');
+    mobileNavToggleBtn.setAttribute('aria-expanded', String(expanded));
+    mobileNavToggleBtn.setAttribute('aria-label', expanded ? 'Close navigation' : 'Open navigation');
   }
   if (mobileNavToggleBtn) {
     mobileNavToggleBtn.addEventListener('click', mobileNavToogle);

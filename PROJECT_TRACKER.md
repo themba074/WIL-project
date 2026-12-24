@@ -116,6 +116,8 @@ Affected areas: `EstateAgency/properties.html`, `EstateAgency/agents.html`, `Est
 
 Following the project audit, favorites privacy and individual add/remove operations were corrected. Listing owners can edit pending descriptions or withdraw pending submissions. Listing enquiries, community catalogue pagination, and an admin-managed agent directory were added. Migration 006 was applied locally and a fresh schema imported successfully. HTTP checks passed for signed-in favorites, owner permissions, listing enquiries, agent profiles and role audit. Headless Chrome checks passed for guest favorites, sign-in merge, account removal, owner editing and withdrawal, listing enquiries, and publishing an agent profile. Temporary records were removed. Device and accessibility checks remain outstanding. Legacy listing consolidation and production hosting, backups, monitoring, and email delivery remain outstanding.
 
+On 2026-12-23 the catalogue was inspected at a 390 × 844 viewport. Its mobile navigation opened with a pointer and closed with the keyboard, and its button exposed expanded and collapsed states to the accessibility tree. This is a focused check, not a full accessibility or device audit. The legacy listing ownership and agent account mapping still need to be confirmed before those records can be migrated. Production infrastructure and email service remain unconfigured.
+
 1. Review remaining gaps and choose a focused follow-up.
 2. Get explicit approval for each separate implementation slice.
 

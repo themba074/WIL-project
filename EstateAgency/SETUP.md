@@ -135,3 +135,5 @@ Confirm that exactly one account was updated. Public registration never assigns 
 The Compose configuration is for local development. Before a production launch, select a hosting environment and mail service, configure HTTPS and secret storage, and arrange monitoring. Back up the database and the property upload volume together to an off-machine destination, restrict access to the backups, and rehearse restoring both into an isolated environment. The contact form currently records enquiries in the database; it does not send email.
 
 The ten legacy listings are hand-authored content and are not owned by database accounts. Before migrating them, confirm which account should own them and verify the listing information and rights to their images. The existing static agent cards likewise need to be matched to actual agent accounts before replacing them with account-managed profiles.
+
+The mobile navigation control is keyboard operable and exposes its expanded state. The catalogue was checked at a 390 × 844 viewport; additional devices and assistive technologies have not yet been checked.

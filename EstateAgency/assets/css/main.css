@@ -1725,6 +1725,12 @@ section,
   box-shadow: 0 0 0 2px #ffffff;
 }
 
+button.mobile-nav-toggle {
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
