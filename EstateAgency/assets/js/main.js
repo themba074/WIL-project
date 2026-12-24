@@ -64,12 +64,22 @@
   /**
    * Toggle mobile nav dropdowns
    */
-  document.querySelectorAll('.navmenu .toggle-dropdown').forEach(navmenu => {
-    navmenu.addEventListener('click', function(e) {
-      e.preventDefault();
-      this.parentNode.classList.toggle('active');
-      this.parentNode.nextElementSibling.classList.toggle('dropdown-active');
-      e.stopImmediatePropagation();
+  document.querySelectorAll('.navmenu .toggle-dropdown').forEach((icon, index) => {
+    const link = icon.closest('a');
+    const submenu = link?.nextElementSibling;
+    if (!link || !submenu || submenu.tagName !== 'UL') return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'toggle-dropdown bi bi-chevron-down';
+    button.setAttribute('aria-label', `Toggle ${link.textContent.trim()} submenu`);
+    button.setAttribute('aria-expanded', 'false');
+    if (!submenu.id) submenu.id = `nav-submenu-${index}`;
+    button.setAttribute('aria-controls', submenu.id);
+    icon.remove();
+    link.insertAdjacentElement('afterend', button);
+    button.addEventListener('click', () => {
+      const expanded = submenu.classList.toggle('dropdown-active');
+      button.setAttribute('aria-expanded', String(expanded));
     });
   });
 

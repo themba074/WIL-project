@@ -283,7 +283,8 @@ header .logo img {
     color: var(--nav-dropdown-hover-color);
   }
 
-  .navmenu .dropdown:hover>ul {
+  .navmenu .dropdown:hover>ul,
+  .navmenu .dropdown>.dropdown-active {
     opacity: 1;
     top: 100%;
     visibility: visible;
@@ -1729,6 +1730,37 @@ button.mobile-nav-toggle {
   border: 0;
   padding: 0;
   background: transparent;
+}
+
+.navmenu .dropdown {
+  position: relative;
+}
+
+.navmenu .dropdown > a {
+  padding-right: 36px;
+}
+
+.navmenu .dropdown > .toggle-dropdown {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 1199px) {
+  .navmenu .dropdown > .toggle-dropdown {
+    top: 8px;
+    right: 20px;
+    transform: none;
+    background: color-mix(in srgb, var(--accent-color), transparent 90%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
