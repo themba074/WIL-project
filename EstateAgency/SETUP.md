@@ -195,7 +195,59 @@ For a local backup, run the following from the repository root while the databas
 ./docker/backup.ps1 -Destination 'C:\secure-backups\realhome-2026-12-23'
 ```
 
-This creates `database.sql` and `uploads.tar`. The files contain private account and enquiry data and property photos; restrict access and move a copy to a protected off-machine location. The database dump and image archive are captured sequentially, so pause listing and upload changes during a backup to keep them consistent. If the command fails, treat the destination as incomplete. Rehearse restoration into a separate environment before relying on a backup.
+This creates `database.sql`, `uploads.tar`, and `manifest.json` with file sizes and SHA-256 hashes. An `INCOMPLETE` marker is created at the start and removed only after both files and the manifest have been written. Treat a backup as incomplete if the marker is present, the manifest is missing, or the command fails. Do not reuse an incomplete destination; investigate and start again in a new directory.
+
+The files contain private account and enquiry data and property photos; restrict access and move a copy to a protected off-machine location. The database dump and image archive are captured sequentially, so pause listing and upload changes throughout the backup to keep them consistent. The hashes detect accidental corruption; they do not authenticate the backup or encrypt it. Protect the manifest and backup together, and restore only from a trusted source.
+
+### Rehearse a restore in isolation
+
+The following PowerShell procedure verifies a completed `realhome-backup-v1` backup, then imports it into a **new disposable container** with no network and no published port. It does not restore the running application. Use the same MySQL major version as the backup source; this example matches the current MySQL 8.4 local setup. The named container has no persistent volume: deleting it also deletes the restored data. A successful hash check alone does not prove that the database and files are consistent or usable.
+
+1. Verify that both expected files match the manifest before starting a restore:
+
+   ```powershell
+   $backupDir = 'C:\secure-backups\realhome-2026-12-23'
+   if (Test-Path -LiteralPath (Join-Path $backupDir 'INCOMPLETE')) { throw 'Backup is incomplete.' }
+   $manifest = Get-Content -Raw -LiteralPath (Join-Path $backupDir 'manifest.json') | ConvertFrom-Json
+   if ($manifest.format -ne 'realhome-backup-v1' -or @($manifest.files).Count -ne 2) { throw 'Invalid backup manifest.' }
+   foreach ($name in @('database.sql', 'uploads.tar')) {
+       $entry = @($manifest.files | Where-Object { $_.name -ceq $name })
+       if ($entry.Count -ne 1) { throw "Missing or duplicate manifest entry: $name" }
+       $file = Get-Item -LiteralPath (Join-Path $backupDir $name)
+       if ($file.Length -ne $entry[0].bytes -or
+           (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash -ne $entry[0].sha256) {
+           throw "Backup verification failed: $name"
+       }
+   }
+   ```
+
+2. Start a new isolated MySQL container with a **temporary** password, and wait until it reports `mysqld is alive` before continuing. The password is visible in the local container configuration while the container exists; never reuse a production password.
+
+   ```powershell
+   $restoreContainer = 'realhome-restore-' + [guid]::NewGuid().ToString('N')
+   $restorePassword = Read-Host 'Choose a temporary restore password'
+   docker run -d --name $restoreContainer --network none -e "MYSQL_ROOT_PASSWORD=$restorePassword" -e MYSQL_DATABASE=realhome_restore mysql:8.4
+   if ($LASTEXITCODE -ne 0) { throw 'Could not start the restore container.' }
+   Remove-Variable restorePassword
+   docker exec $restoreContainer sh -c 'mysqladmin ping -h 127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD"'
+   ```
+
+3. Copy and restore the verified files into that container. Stop if any command fails. Extract uploads only from a trusted backup; a checksum does not establish that archive contents are safe.
+
+   ```powershell
+   docker cp (Join-Path $backupDir 'database.sql') "${restoreContainer}:/tmp/database.sql"
+   if ($LASTEXITCODE -ne 0) { throw 'Database copy failed.' }
+   docker cp (Join-Path $backupDir 'uploads.tar') "${restoreContainer}:/tmp/uploads.tar"
+   if ($LASTEXITCODE -ne 0) { throw 'Uploads copy failed.' }
+   docker exec $restoreContainer sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" realhome_restore < /tmp/database.sql'
+   if ($LASTEXITCODE -ne 0) { throw 'Database restore failed.' }
+   docker exec $restoreContainer sh -c 'mkdir -p /tmp/restored-uploads && tar --no-same-owner -xf /tmp/uploads.tar -C /tmp/restored-uploads'
+   if ($LASTEXITCODE -ne 0) { throw 'Uploads restore failed.' }
+   docker exec $restoreContainer sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" realhome_restore -e "SHOW TABLES" && find /tmp/restored-uploads -type f | wc -l'
+   if ($LASTEXITCODE -ne 0) { throw 'Restore inspection failed.' }
+   ```
+
+4. Inspect representative records and photos and confirm that referenced images are present. Record the outcome and elapsed recovery time without exposing private data. When finished, remove **only** the disposable container created above: `docker rm -f $restoreContainer`. This deletes the rehearsal data. Production recovery requires a separate, approved plan for its target environment.
 
 On 2026-12-23, a local rehearsal restored the database dump into a separate temporary database and extracted an upload archive containing a temporary marker into a separate directory. The restored database contained seven tables, and the extracted archive matched its source. The temporary resources were removed. Repeat this rehearsal for actual backups and verify representative records and images; scheduling and off-machine storage are still required.
 
